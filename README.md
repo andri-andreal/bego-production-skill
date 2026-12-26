@@ -1,0 +1,110 @@
+# bego-production-skill
+
+> Nama boleh bego, opini jangan. *(The name may be silly, the opinions must not be.)*
+
+**33 agent skills from daily full production** — Instagram, video production, and publishing operations. These are not tutorial examples: they are the working rules an AI agent uses to brainstorm, build, QC, schedule, publish, and audit short-form content every day, cleaned up and generalized so anyone can use them.
+
+![Pixel-art story short, contact sheet](examples/story-pixel-art-contact-sheet.jpg)
+
+## What's inside
+
+| Category | Skills | Covers |
+|---|---:|---|
+| [Instagram](skills/instagram/) | 13 | audit, caption, carousel, comment, DM, humanize, plan, profile, reel, reply, repurpose, story, viral research |
+| [Video production](skills/video/) | 13 | background music, Blender characters, delegated builds, media route checks, motion design, one-take film, serial gates, brief/QC/style checks, narration timing, preview delivery, VM-resilient production |
+| [Publishing & ops](skills/publishing/) | 7 | account switching, complete-answer delivery, dated news options, message-send verification, scheduled-post changes, slate and slot-count checks |
+
+## Examples from production
+
+The same story short, rebuilt in two styles by two different builders — style verification and preview delivery skills in action:
+
+| 2.5D pixel art | Paper pop-up book 2.5D |
+|---|---|
+| ![Pixel art contact sheet](examples/story-pixel-art-contact-sheet.jpg) | ![Paper pop-up contact sheet](examples/story-paper-popup-contact-sheet.jpg) |
+
+A reflective daily short (hook, karaoke captions, closing question):
+
+![Reflective short contact sheet](examples/reflective-short-contact-sheet.jpg)
+
+Example outputs and workflow notes live in [`examples/`](examples/README.md).
+
+## Install
+
+Clone, then manually copy the skill folders you want into your agent's skills folder:
+
+```bash
+git clone https://github.com/andri-andreal/bego-production-skill.git
+cd bego-production-skill
+# copy all 33 skills
+cp -r skills/instagram/* skills/video/* skills/publishing/* ~/.claude/skills/
+# or copy just some, e.g.:
+cp -r skills/instagram/ig-reel skills/video/video_preflight_qc ~/.claude/skills/
+```
+
+Adjust `~/.claude/skills/` to wherever your agent loads skills from.
+
+No filesystem skills support? Paste [`prompts/clone-all-skills.md`](prompts/clone-all-skills.md) to your agent instead — it recreates every skill from the appendix.
+
+Each skill is a folder with a `SKILL.md` (YAML frontmatter `name` + `description` with trigger conditions), plus scripts/assets where the skill needs them. That format works with Muse and other agents that read the same convention; adapt paths/tool names to your setup and keep the rules.
+
+## Catalog
+
+### Instagram (13)
+
+| Skill | What it does |
+|---|---|
+| [`ig-audit`](skills/instagram/ig-audit/SKILL.md) | Post-mortem on what the user has already posted - which reels actually worked, why, and what to stop making. Use when the user pastes their Instagram insights or past posts and asks "what's working", "why did this flop", |
+| [`ig-caption`](skills/instagram/ig-caption/SKILL.md) | Write the Instagram caption - the line that survives the "... more" cut, the body, the single ask, the search terms and the three hashtags - and lint it before it goes out. Use when the user says "write the caption", "ca |
+| [`ig-carousel`](skills/instagram/ig-carousel/SKILL.md) | Build an Instagram carousel - the cover that earns the swipe, slide-by-slide copy, and the 1080x1350 files to upload. Use when the user says "carousel", "slides", "swipe post", "turn this into a carousel", or has a list- |
+| [`ig-comment`](skills/instagram/ig-comment/SKILL.md) | Write comments on other people's Instagram posts and reels that read as a person with an opinion, not a bot. Use when the user pastes a post or a reel and wants a comment, says "comment on this", "engage with this", "wha |
+| [`ig-dm`](skills/instagram/ig-dm/SKILL.md) | Write Instagram DMs that get replies - the keyword delivery, the first message to someone who engaged, the collab pitch, and the two follow-ups. Use when the user says "DM this person", "what do I send them", "outreach m |
+| [`ig-human`](skills/instagram/ig-human/SKILL.md) | Strip the machine fingerprint out of any draft - em dashes, AI slop words, invisible watermark characters - and score it against a five-check detection panel before it goes out. Use whenever text needs to sound human, wh |
+| [`ig-plan`](skills/instagram/ig-plan/SKILL.md) | Build the week on Instagram - what to post, which format, when, and who to engage with. Use when the user says "plan my week", "what should I post", "content calendar", "I have nothing to post about", or wants a posting  |
+| [`ig-profile`](skills/instagram/ig-profile/SKILL.md) | Score an Instagram profile out of 100 against a 12-part rubric and rewrite the parts that lose points - name field, bio, link, highlights, pinned three, grid. Use when the user says "optimize my profile", "fix my bio", " |
+| [`ig-reel`](skills/instagram/ig-reel/SKILL.md) | Write an Instagram Reel from a raw idea - hook options off 26 formulas, the spoken script, the on-screen text, and a timed beat sheet - in the user's own voice and scored before they shoot it. Use whenever the user wants |
+| [`ig-reply`](skills/instagram/ig-reply/SKILL.md) | Handle the comments under the user's own reels and posts - draft replies to the ones worth answering, sorted by which ones are. Use when the user pastes their comments, says "reply to these", "handle my comments", "someo |
+| [`ig-repurpose`](skills/instagram/ig-repurpose/SKILL.md) | Turn one long asset - a YouTube video, podcast, livestream, newsletter, blog post or client call - into a week of reels and carousels. Use when the user says "repurpose this", "turn this into reels", "I have a video/podc |
+| [`ig-story`](skills/instagram/ig-story/SKILL.md) | Write the day's Instagram Stories - the frame-by-frame sequence, which stickers to use where, and the one that moves people into the DMs. Use when the user says "stories", "what do I post on my story", "story sequence",  |
+| [`ig-viral`](skills/instagram/ig-viral/SKILL.md) | Go and find the reels that are actually working right now in the user's niche, rank them by how far each beat its own account, name the hook formula each one used, and turn that into a swipe file they can shoot from. Use |
+
+### Video production (13)
+
+| Skill | What it does |
+|---|---|
+| [`background-music`](skills/video/background-music/SKILL.md) | Generate and mix royalty-free background music (BGM) for short videos — procedural synth bed in calm, horror, upbeat, pixel/chiptune, tech, or cinematic mood, ducked under voice-over with ffmpeg. Use when a video needs b |
+| [`blender-character-workflow`](skills/video/blender-character-workflow/SKILL.md) | Blender character creation/repair from reference art (nine-view refs, face/hair, multi-view validation). 根据人物设定图在 Blender 制作或修复可编辑角色，组织参考配准、脸部与头发塑形、多视图验收，以及按需扩展全身和绑定。适用于二次元人物还原、完整脸部制作和角色工程交付；不用于单纯生成二维人像或无关的 Blender 场景。 |
+| [`delegated_video_builds`](skills/video/delegated_video_builds/SKILL.md) | Delegate video rendering to the named builder, verify it actually ran, check its usage limit, and report builder, quota and status without being chased. |
+| [`generated_media_route_check`](skills/video/generated_media_route_check/SKILL.md) | Check an AI video, photo-to-video or 3D animation route can actually run before promising it, separate a named language model from its coding harness and from a video generator, get approval for any different route, and  |
+| [`motion-design-animation`](skills/video/motion-design-animation/SKILL.md) | Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, QC scorecard. Use for any character animation, video, |
+| [`one-take`](skills/video/one-take/SKILL.md) | Make short motion films as ONE continuous take on the PIL pipeline — one virtual camera over one world, every beat growing out of the one before, 180-degree-shutter motion blur, and an oracle that measures continuity bef |
+| [`serial_episode_sample_gate`](skills/video/serial_episode_sample_gate/SKILL.md) | Gate a new video series or new visual style on an approved episode 1 sample, with a real story synopsis, a verified searchable style name and visible people, before building the remaining episodes. |
+| [`video_brief_conformance_check`](skills/video/video_brief_conformance_check/SKILL.md) | Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability and narrative proportion, then  |
+| [`video_narration_timing`](skills/video/video_narration_timing/SKILL.md) | Align narration to visuals in fixed duration videos and add narration to an existing dialogue video without covering the original conversation. |
+| [`video_preflight_qc`](skills/video/video_preflight_qc/SKILL.md) | Check footage provenance, official versus fan sources, segment relevance, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality |
+| [`video_preview_delivery`](skills/video/video_preview_delivery/SKILL.md) | Deliver a finished video preview as a labeled playable link in the same message as the done report, and explain plainly when an upload approval timeout blocks the link. |
+| [`video_style_verification`](skills/video/video_style_verification/SKILL.md) | Present visual style options with exact gallery names and contrasting example images, verify a named style is visibly present across a finished video, and audit in-flight or scheduled videos when the style rule changes. |
+| [`vm_resilient_video_production`](skills/video/vm_resilient_video_production/SKILL.md) | Build long videos on a VM that can restart at any time so work survives, installs stay in place, and renders finish. |
+
+### Publishing & ops (7)
+
+| Skill | What it does |
+|---|---|
+| [`claude_code_account_switch`](skills/publishing/claude_code_account_switch/SKILL.md) | Switch the workspace Claude Code install to a different account by verifying logout, capturing the fresh login link from the waiting process, and verifying the new login before resuming work. |
+| [`complete_answer_delivery`](skills/publishing/complete_answer_delivery/SKILL.md) | Answer status, slate, schedule, audit, insight and confirmation questions with the full grouped detail in the same message in every chat, and resolve a short this or schedule-it command to its replied-to item instead of  |
+| [`dated_news_options`](skills/publishing/dated_news_options/SKILL.md) | Present news story options with a verified publication date for each story and a clear new today or still warm label. |
+| [`messaging_whatsapp_verification_amendment`](skills/publishing/messaging_whatsapp_verification_amendment/SKILL.md) | Corrects the messaging skill for WhatsApp sends so a message is never reported sent or delivered without live verification. |
+| [`scheduled_post_changes`](skills/publishing/scheduled_post_changes/SKILL.md) | Move or reschedule scheduled posts without touching the wrong series by listing every matching post and confirming the exact post before any change. |
+| [`social_publishing_slate_check_amendment`](skills/publishing/social_publishing_slate_check_amendment/SKILL.md) | Corrects the social publishing skill so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and t |
+| [`social_publishing_slot_count_amendment`](skills/publishing/social_publishing_slot_count_amendment/SKILL.md) | Corrects the social publishing skill so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified i |
+
+## Notes
+
+- **Generic by design.** Brand names, handles, account IDs, voice IDs, and local paths from the original production setup were replaced with placeholders (`your brand`, `<workspace>`, …). Fill in your own.
+- **Privacy check.** Before pushing a new skill added from daily production, manually check it for brand handles, account/voice IDs, emails, tokens, and local absolute paths so private data cannot leak by accident.
+- **Heavy skills.** `motion-design-animation` ships source + research + templates only (no `node_modules`, caches, or rendered media) — run `npm install` inside it. Its `research/sources.md` records third-party licenses (e.g. Remotion's commercial license); check before commercial use.
+- **Attribution.** `blender-character-workflow` is adapted from an upstream MIT project; its original `LICENSE` is preserved in its folder. `one-take` is an in-house implementation inspired by continuous-take filmmaking.
+- **Validation.** Every `SKILL.md` should have `name` + `description` frontmatter; check manually when adding a skill.
+
+## License
+
+[MIT](LICENSE) — use it, including commercially; keep the copyright notice. Third-party components keep their own licenses as noted above.
