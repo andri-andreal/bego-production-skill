@@ -8,8 +8,8 @@ description: Make short motion films as ONE continuous take on the PIL pipeline 
 A motion film that never cuts to the next slide: every beat grows out of
 the one before, one continuous camera, continuity measured by an oracle.
 Built for our own PIL renderer on a CPU-only machine — no browser, no
-WebGL, no third-party code. All code in this skill is original, written
-for this user; the method was informed by published references on
+WebGL, no third-party code. All code in this skill is original;
+the method was informed by published references on
 continuous-take motion (see "Method notes" at the end), never copied
 from them.
 

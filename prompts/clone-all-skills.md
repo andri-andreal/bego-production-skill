@@ -126,7 +126,7 @@ filtered to the formulas that work for this account specifically.
 name: ig-caption
 description: >-
   Write the Instagram caption - the line that survives the "... more" cut, the
-  body, the single ask, the search terms and the three hashtags - and lint it
+  body, the single ask, the search terms and up to five hashtags - and lint it
   before it goes out. Use when the user says "write the caption", "caption this",
   "what do I put in the description", has a reel or a carousel ready and needs
   the text, or asks about hashtags.
@@ -1028,11 +1028,11 @@ Write it separately, every time. It is read before it is heard.
 
 ```
 HOOKS  (scored)
-  86  STRONG  #5  Time Collapse   "Proposals used to take me five hours. Twenty minutes now."
+  81  STRONG  #5  Time Collapse   "Proposals used to cost me 5 hours each. Now it's 20 minutes."
                                   on screen: 5 HOURS -> 20 MIN
-  71  STRONG  #1  Cost Confession "I billed four hours a week for formatting. For two years."
+  55  OK      #1  Cost Confession "I billed four hours a week for formatting. For two years."
                                   on screen: 2 YEARS WASTED
-  54  OK      #9  The Steal       "Steal the proposal template that did it."
+  37  WEAK    #9  The Steal       "Steal the proposal template that did it."
                                   on screen: STEAL THIS
 
 Shooting #5: the ratio is believable, it reads in one glance on screen,
@@ -1534,7 +1534,7 @@ description: Generate and mix royalty-free background music (BGM) for short vide
 # background-music
 
 Original in-house skill. The bed is synthesized locally, so it is
-royalty-free and safe for commercial brand videos (your brands). Never substitute a
+royalty-free and safe for commercial brand videos. Never substitute a
 downloaded/copyrighted track unless the user supplies it or its
 licence is verified.
 
@@ -1562,7 +1562,7 @@ ffmpeg -i video.mp4 -i vo.wav -i bgm.wav -filter_complex \
  -map 0:v -map "[a]" -c:v copy -c:a aac -shortest out.mp4
 ```
 
-Rules learned on this user's videos:
+Rules learned in production:
 - Voice-over stays one continuous track at +0.5 s offset; never speed
   it up or trim pauses to fit music. Music adapts to VO, not reverse.
 - Final loudness about -14 LUFS for IG/TikTok/YouTube Shorts; check
@@ -1582,8 +1582,8 @@ Rules learned on this user's videos:
 
 ## Install / reinstall (VM is replaced; only <workspace> survives)
 
-Canonical copy lives in `this skill folder`.
-Install into Claude Code with:
+Keep the canonical copy of this folder in a directory that survives, shown
+below as `<skills-dir>`. Install into Claude Code with:
 
 ```bash
 ln -sfn <skills-dir>/background-music ~/.claude/skills/background-music
@@ -1596,70 +1596,70 @@ ln -sfn <skills-dir>/background-music ~/.claude/skills/background-music
 
 ---
 name: blender-character-workflow
-description: Blender character creation/repair from reference art (nine-view refs, face/hair, multi-view validation). 根据人物设定图在 Blender 制作或修复可编辑角色，组织参考配准、脸部与头发塑形、多视图验收，以及按需扩展全身和绑定。适用于二次元人物还原、完整脸部制作和角色工程交付；不用于单纯生成二维人像或无关的 Blender 场景。
+description: Create or repair editable Blender characters from character reference art. Covers nine-view references, reference alignment, face and hair shaping, multi-view validation, and optional extension to full body and rigging. Use for recreating anime-style characters, building complete faces, and delivering character project files. Not for generating standalone 2D portraits or for unrelated Blender scenes.
 license: MIT
 ---
 
-# Blender 人物制作工作流
+# Blender Character Workflow
 
 > Local install: read [references/local-vm.md](references/local-vm.md) first — Blender path, headless Cycles-CPU-only rendering, nine-view substitutes for the missing `imagegen` skill, and scope limits on this machine.
 
-以用户选定参考和用途为目标，交付实际可打开的工程及能够说明相似度和可用性的渲染证据。原型、静态角色、动画角色是不同完成范围。不能从脚本运行成功推断造型还原成功。
+Work toward the user's chosen reference and intended use. Deliver a project that actually opens, plus render evidence that shows how close the likeness is and what the model is usable for. A prototype, a static character, and an animated character are different scopes of completion. Never infer that the likeness was achieved from the fact that a script ran successfully.
 
-局部改善、文件重开和几何一致性检查不等于用户认可整体相似度。用户要求精细复刻时，只有主要识别特征的草模仍是中间结果；原图纹理带来的质感改善也不能证明隐藏结构正确。不要保证“完美复原”。
+Local improvements, a file that reopens, and geometric consistency checks do not mean the user has accepted the overall likeness. When the user asks for a detailed recreation, a rough model that has only the main identifying features is still an intermediate result, and a better look gained from source-image textures does not prove that hidden structure is correct. Do not promise a "perfect recreation".
 
-## 开始工作
+## Getting started
 
-- 读取项目说明，检查原图、已批准参考、现有模型、贴图、脚本和实际 Blender 版本。先查看图像内容，不能只凭文件名或对话中的文字描述建模。
-- 对话引用不含图片时，尝试读取原对话和已知项目资源。仍无法取得目标图时，请用户补发；不要自行换一个人物继续。
-- 从请求判断范围。只修脸部时保留无关身体和头发；完整人物才进入全身阶段。用途不明确而影响拓扑、绑定或交付格式时，询问这一项，同时推进不依赖回答的资源检查。合理假定的范围要标明；未答复不等于用户确认删减原图可见部件。
-- 后续反馈持续更新当前范围和待修项。“头部和头发”不自动包含脖子；用户明确不要的部件应移除。保留用户纠正过的脸型等约束，修好一项后继续处理其余已要求的问题。
-- 默认在新版本中工作，保留用户手工修改。新参考若换了角色，建立独立版本链，不沿用旧人物特征。
-- 仅记录操作、复盘或更新技能时，不重新生成、修改或切换 Blender 工程；将项目路径、参数与历史证据留在项目文档，将可复用判断写入技能。
+- Read the project notes, then check the source image, approved references, existing models, textures, scripts, and the actual Blender version. Look at the image content first; do not model from file names or text descriptions in the conversation alone.
+- If a conversation reference does not include the image, try reading the original conversation and known project assets. If the target image is still unavailable, ask the user to resend it; do not switch to a different character on your own.
+- Determine the scope from the request. When only repairing the face, leave the unrelated body and hair alone; enter the full-body stage only for a complete character. If the intended use is unclear and affects topology, rigging, or delivery format, ask about that one item while continuing asset checks that do not depend on the answer. State any reasonably assumed scope; no reply does not mean the user has agreed to drop parts visible in the source image.
+- Keep updating the current scope and the list of open fixes as feedback arrives. "Head and hair" does not automatically include the neck; remove parts the user has explicitly said they do not want. Preserve constraints such as a face shape the user has corrected, and after fixing one item continue with the other requested issues.
+- Work in a new version by default and preserve the user's manual edits. If a new reference changes the character, start a separate version chain and do not carry over the old character's features.
+- When only logging actions, doing a retrospective, or updating the skill, do not regenerate, modify, or switch the Blender project. Keep project paths, parameters, and historical evidence in the project docs, and write reusable judgment into the skill.
 
-## 建模第一步：生成九视图参考
+## First modeling step: generate nine-view references
 
-根据原图开始新角色建模时，先生成并检查 9 张独立参考图，再进入参考配准和几何制作。已有同一角色、同一版本且检查合格的九视图时直接复用，缺图只补缺项；局部修模不重复生成整套参考。用户明确调整视图范围时遵从用户要求。仅更新技能或文档不触发图像生成。
+When starting a new character model from a source image, first generate and check 9 separate reference images, then move on to reference alignment and geometry. If a checked, acceptable nine-view set already exists for the same character and version, reuse it and fill in only the missing views; do not regenerate the whole set for a local model repair. If the user explicitly adjusts the view scope, follow the user. Updating only the skill or docs does not trigger image generation.
 
-- 水平每隔 45° 一张：正面 0°、左前 45°、左侧 90°、左后 135°、背面 180°、右后 225°、右侧 270°、右前 315°；另加正上方顶视图，共 9 张。默认不生成正下方图片。
-- 左右以角色自身为准：左侧鼻尖朝画面右，右侧鼻尖朝画面左。顶视相机从正上方向下看，角色前方朝画面下；不能用低头正面图代替顶视。
-- 先读取 imagegen 技能并查看原图，使用内置图像生成工具，每个视角单独调用。所有视角共同引用同一原图和人物特征约束，保持脸型、五官、发型、颜色、表情及当前制作范围；只做头部和头发时不添加脖子或身体。
-- 统一白底、方形画幅、完整轮廓和留白；水平视图要求相同尺度、相机高度和正交投影。逐张检查实际方向、裁切与人物特征，再横向比较轮廓、关键点和发束结构；明显错误的视图先修正，不能只按文件名验收。
-- 原图保留为主基准，侧后方和顶部的隐藏结构标明为设计补全。生成图未经几何标定，存在冲突时以原图为准并记录需要建模统一的部分，不能当成严格一致的三维投影。
-- 将 9 张独立图片、原图、视角名称、提示词及来源保存到项目内独立版本目录，提供可逐张查看的索引。完成参考检查后继续建模，不因生成参考图完成而结束建模任务。
+- One horizontal view every 45°: front 0°, front-left 45°, left 90°, back-left 135°, back 180°, back-right 225°, right 270°, front-right 315°; plus one top view from directly above, 9 images in total. Do not generate a view from directly below by default.
+- Left and right are the character's own: in the left view the nose tip points screen-right, and in the right view it points screen-left. The top-view camera looks straight down from directly above, with the character's front facing the bottom of the frame; a front view with the head bowed is not a substitute for the top view.
+- Read the imagegen skill and view the source image first, then use the built-in image generation tool with a separate call for each view. All views reference the same source image and the same character constraints, keeping face shape, facial features, hairstyle, colors, expression, and the current scope of work; when making only the head and hair, do not add a neck or body.
+- Use a consistent white background, square frame, complete silhouette, and margins; horizontal views require the same scale, camera height, and orthographic projection. Check each image's actual direction, cropping, and character features, then compare silhouettes, key points, and hair-strand structure across images. Fix clearly wrong views first; do not accept them by file name alone.
+- Keep the source image as the primary reference, and mark hidden structure at the sides, back, and top as design completion. Generated images are not geometrically calibrated; where they conflict, the source image wins, and record what has to be unified during modeling. Do not treat them as strictly consistent 3D projections.
+- Save the 9 separate images, source image, view names, prompts, and provenance in a dedicated version directory inside the project, with an index for viewing them one by one. Continue modeling once the reference check is done; finishing the reference images does not end the modeling task.
 
-## 制作和验收
+## Production and validation
 
-开始制作时读取 [制作与验收流程](references/production-workflow.md)，按当前阶段使用对应内容，不必执行所有阶段。
-使用生成脚本、批量变形、自动取景或修改现有工程时，再读取 [Blender 执行与版本可靠性](references/blender-reliability.md)，其中也包括参数中线与周期接缝检查。
-用户强调原图质感、丝滑发质、UV 对齐、光照、肤色灰白或腮红，或处理局部 UV、发片透明边缘时，读取 [静态插画质感与遮挡诊断](references/static-illustration-finish.md)，按需使用肤色灰白诊断、图片纹理 UV 验收、细丝发质与冠部长发衔接的方法。
-精修眼神时使用该文的“眼面、虹膜与镜片”分层诊断；发根和后脑接口先隔离支撑面、内层与细丝。原生曲线检查、着色模式输入及实时视口异常的处理见执行可靠性文档。
-连续修发质时，按该文的“发质修正闭环”先定位责任曲面与纹理，再决定修改；保留可用基线，并区分已采用、已否定和待验证的试验。
-刘海出现规则缺口、鬓发混入肤色，或顶视出现中心破洞和放射拉伸时，重点检查该文中的边界采样、面内 UV 插值和极点结构。
+When production starts, read [Production and validation workflow](references/production-workflow.md) and use the parts that match the current stage; not every stage has to be run.
+When using generation scripts, batch deformation, or automatic framing, or when modifying an existing project, also read [Blender execution and version reliability](references/blender-reliability.md), which also covers checks of parametric midlines and periodic seams.
+When the user stresses the source image's look, silky hair, UV alignment, lighting, grayish or pale skin, or blush, or when handling local UVs or transparent hair-card edges, read [Static illustration finish and occlusion diagnosis](references/static-illustration-finish.md). Use its methods as needed for grayish-skin diagnosis, image-texture UV validation, fine-strand hair finish, and the transition from crown to long hair.
+When refining the look of the eyes, use that document's layered "eye surface, iris, and lenses" diagnosis; for hair roots and the back-of-head junction, first isolate the support surface, inner layer, and fine strands. For native curve checks, shading-mode inputs, and live viewport problems, see the execution reliability document.
+During successive hair-finish fixes, follow that document's "hair finish correction loop": locate the responsible surface and texture before deciding on a change, keep a usable baseline, and separate adopted, rejected, and still-unverified experiments.
+When bangs show regular gaps, sideburns pick up skin color, or the top view shows a central hole and radial stretching, focus on that document's guidance on boundary sampling, in-face UV interpolation, and pole structure.
 
-1. 先完成上方九视图生成与检查，再记录参考来源、可见信息、补绘内容和未知区域；检查多视图是否互相矛盾。
-2. 配准参考和相机，保存单位、坐标轴、画幅、裁切、投影方式和关键点；不明视角按近似参考处理。
-3. 优先复用适合角色风格、来源允许使用且实际可编辑的头部模板。先做低细节脸型与五官体积，观察正面、侧面和斜侧面，再增加密度。
-4. 做完整脸部时覆盖眼球/眼面、眼睑与眼角、眉睫、鼻部、唇缝与口周、下巴和耳部；颈部衔接仅在包含脖子时制作，口腔、牙齿、视线、闭眼和表情随用途决定。
-5. 在投入完整发型与材质前，先用隐藏头发的正、侧、斜侧灰模检查脸部粗形，特别检查下巴底部收口与侧面深度。原图投射和烘焙阴影不能代替几何检查。
-6. 按用户范围扩展身体、服装、配饰和绑定。脸部未达标时，不用增加全身细节掩盖核心问题；若用户明确优先全身，遵从其顺序并说明脸部状态。
-7. 局部关键视图复核后，再从明确保存的同一版本工程输出交付多视图，分别报告视觉相似度、网格/资源有效性和用途可用性。注明 UV 和穿插检查的对象、方法及未覆盖部分，只报告实际执行的检查。
+1. Complete the nine-view generation and checks above first, then record reference sources, visible information, filled-in content, and unknown areas; check whether the views contradict each other.
+2. Align references and cameras, saving units, axes, frame, crop, projection type, and key points; treat views with unknown angles as approximate references.
+3. Prefer reusing a head template that suits the character's style, whose source permits the use, and that is actually editable. Build a low-detail face shape and feature volumes first, check the front, side, and three-quarter views, then add density.
+4. For a complete face, cover the eyeballs/eye surfaces, eyelids and eye corners, brows and lashes, nose, lip seam and mouth area, chin, and ears; build the neck junction only when a neck is included. The mouth interior, teeth, gaze, closed eyes, and expressions depend on the intended use.
+5. Before investing in the full hairstyle and materials, check the rough face form using front, side, and three-quarter grey models with the hair hidden, paying special attention to how the underside of the chin closes and to side-view depth. Source-image projection and baked shadows are no substitute for a geometry check.
+6. Extend to body, clothing, accessories, and rigging according to the user's scope. If the face is not up to standard, do not add full-body detail to cover the core problem; if the user explicitly prioritizes the full body, follow that order and report the state of the face.
+7. After re-checking the key local views, output the delivery multi-views from the same explicitly saved project version, and report visual likeness, mesh/asset validity, and fitness for use separately. State the objects, methods, and uncovered parts of UV and intersection checks, and report only checks that were actually run.
 
-如果一轮修形没有改善主要问题，定位是参考冲突、相机、模板结构还是修改方式的问题；更换必要的方法后再迭代。不要不断增加细分或微调参数却不比较实际渲染。没有可靠输入或工具能力不足时，说明具体缺口，保留可复用成果，不伪造完成状态。
+If a round of shaping does not improve the main problem, determine whether the cause is conflicting references, the camera, the template structure, or the modification method, and change the method where necessary before iterating again. Do not keep adding subdivisions or tweaking parameters without comparing actual renders. When reliable input is missing or the tools are not capable enough, state the specific gap, keep the reusable results, and do not fake completion.
 
-## 工具选择
+## Choosing tools
 
-- 批量构建、参数修改、渲染、打包与检查可使用 Blender Python/CLI；交互观察、雕刻和最终打开检查可使用可用的 UI 工具或结构化接口。
-- 先检查连接能力。MCP 未连接不代表 Blender 不可用；若本地 CLI 可用，可直接继续。不要把某台机器的安装路径或某次版本写成通用依赖。
-- 需要补绘设定图或生成纹理时，使用当前可用的图像生成能力，并读取相应技能。保留来源和提示词，标明新增设计；补图不能当作隐藏几何的测量证据。
-- 本技能不附带图像生成服务或 `imagegen` 技能。新角色缺少九视图且环境没有相应能力时，说明具体缺口并请求补齐参考或调整视图范围；可继续资源检查，不伪造已完成的参考。已有合格参考或仅局部修模时，继续不依赖图像生成的工作。
-- UI 粘贴超时后先查看输入是否已经出现，再决定重试，避免重复执行。将界面状态、CLI 退出码、输出存在与实际内容分别确认。
+- Use Blender Python/CLI for batch building, parameter changes, rendering, packing, and checks; use an available UI tool or structured interface for interactive viewing, sculpting, and the final open check.
+- Check connectivity first. An unconnected MCP does not mean Blender is unavailable; if a local CLI works, just continue. Do not write one machine's install path or one particular version as a general dependency.
+- When reference art needs filling in or textures need generating, use the image generation capability currently available and read the corresponding skill. Keep provenance and prompts, and mark newly added design; filled-in images cannot serve as measured evidence of hidden geometry.
+- This skill does not include an image generation service or the `imagegen` skill. If a new character lacks nine views and the environment has no such capability, state the specific gap and ask the user to supply references or adjust the view scope; you may continue with asset checks, but do not fake completed references. If acceptable references already exist, or the work is only a local model repair, continue with work that does not depend on image generation.
+- After a UI paste times out, check whether the input has already appeared before deciding to retry, so it is not executed twice. Confirm UI state, CLI exit code, existence of output, and actual content separately.
 
-## 交付与清理
+## Delivery and cleanup
 
-制作交付包含当前 `.blend`、实际渲染对比、必要检查结果及简短说明。打包后重新打开最终文件，确认贴图、相机、可编辑对象和修改器状态。只对已验证用途作承诺；没有测试动画就不称为可动画角色。
+A production delivery contains the current `.blend`, actual render comparisons, necessary check results, and a short explanation. After packing, reopen the final file and confirm the state of textures, cameras, editable objects, and modifiers. Make commitments only for verified uses; if animation has not been tested, do not call it an animation-ready character.
 
-用户要求清理时停止相关写入任务，枚举当前授权项目的工程和备份，优先移入废纸篓并保留恢复清单，验证残留及当前打开场景。明确清理原生 `.blend`/数字备份还是整个生成目录；范围明确的请求直接执行，不重复确认。不要将清理一个项目扩大为删除其他项目、原始参考、软件或资源包。同步文档中已经失效的工程路径。
+When the user asks for cleanup, stop the related write tasks, list the projects and backups of the currently authorized project, prefer moving them to the trash while keeping a recovery list, and verify leftovers and the currently open scene. Establish whether to clean up the native `.blend`/numbered backups or the whole generated directory; carry out requests with a clear scope directly, without asking for confirmation again. Do not let cleaning up one project expand into deleting other projects, original references, software, or asset packs. Update project paths in the docs that are no longer valid.
 
 ## END video/blender-character-workflow
 
@@ -1677,7 +1677,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Follow this skill over the render it yourself line in vm_resilient_video_production for who renders a video. That skill still governs workspace storage, checkpointing, and restart recovery, and its foreground rule is met by running the delegated builder in bounded foreground runs you monitor, never as an unmonitored background agent.
 
-- Delegate every video build and rebuild to Claude Code at `claude` by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
+- Delegate every video build and rebuild to Claude Code (the workspace `claude` install) by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
 
 - For a non-interactive Claude Code run, pass `--permission-mode acceptEdits` and `--allowedTools "Bash,Read,Write,Edit,Glob,Grep"` after the prompt so it does not stall asking for file and tool permissions.
 
@@ -1735,7 +1735,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -1799,7 +1799,7 @@ description: Check an AI video, photo-to-video or 3D animation route can actuall
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -1900,8 +1900,8 @@ description: Make short motion films as ONE continuous take on the PIL pipeline 
 A motion film that never cuts to the next slide: every beat grows out of
 the one before, one continuous camera, continuity measured by an oracle.
 Built for our own PIL renderer on a CPU-only machine — no browser, no
-WebGL, no third-party code. All code in this skill is original, written
-for this user; the method was informed by published references on
+WebGL, no third-party code. All code in this skill is original;
+the method was informed by published references on
 continuous-take motion (see "Method notes" at the end), never copied
 from them.
 
@@ -2178,7 +2178,7 @@ description: Gate a new video series or new visual style on an approved episode 
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2246,7 +2246,7 @@ description: Turn a video brief into checkable specs for clip count, format, dur
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2318,7 +2318,7 @@ description: Align narration to visuals in fixed duration videos and add narrati
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2382,7 +2382,7 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2438,7 +2438,7 @@ description: Deliver a finished video preview as a labeled playable link in the 
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2508,7 +2508,7 @@ description: Present visual style options with exact gallery names and contrasti
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2534,7 +2534,7 @@ description: Build long videos on a VM that can restart at any time so work surv
 
 - Install command line tools under `<workspace>/tools` and never rely on a global install because a global install disappears when the VM is replaced.
 
-- Use the workspace copy of Codex at `your Codex install` and the workspace copy of Claude at `claude` for command work.
+- Use the workspace copies of the Codex and Claude Code command line tools for command work, not global installs.
 
 - Point `TMPDIR` and every frame cache into the workspace because `/tmp` is wiped on a restart and holds only 512 MB.
 
@@ -2580,7 +2580,7 @@ description: Build long videos on a VM that can restart at any time so work surv
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2606,7 +2606,7 @@ description: Switch the workspace Claude Code install to a different account by 
 
 - Confirm whether the user wants a different account or a fresh login to the same account before you log anything out. Say plainly that a usage limit belongs to the account, so logging back into the same account does not reset it.
 
-- Use the workspace install at `claude` for every auth command, since a global install does not survive a VM replacement.
+- Use the workspace install of `claude` for every auth command, since a global install does not survive a VM replacement.
 
 - Check the current state first with `claude auth status --json`, and report only whether an account is signed in and its plan type when that is verified. Keep account identifiers out of the reply unless the user needs one to tell accounts apart.
 
@@ -2642,7 +2642,7 @@ description: Switch the workspace Claude Code install to a different account by 
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2704,7 +2704,7 @@ description: Answer status, slate, schedule, audit, insight and confirmation que
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2770,7 +2770,7 @@ description: Present news story options with a verified publication date for eac
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2787,16 +2787,16 @@ description: Present news story options with a verified publication date for eac
 
 ---
 name: messaging_whatsapp_verification_amendment
-description: Corrects the messaging skill for WhatsApp sends so a message is never reported sent or delivered without live verification.
+description: Verify WhatsApp messages sent through a browser session so a message is never reported sent or delivered without live verification. Use whenever the user asks to send a WhatsApp message.
 ---
 
 # WhatsApp Send Verification
 
-This amendment corrects the messaging skill for WhatsApp sends made through a browser session. It applies when the user asks Muse to send a WhatsApp message to a named contact and the session may need a login or may contain contacts with the same name.
+This skill covers WhatsApp sends made through a browser session, on its own or on top of a general messaging skill. It applies when the user asks the agent to send a WhatsApp message to a named contact and the session may need a login or may contain contacts with the same name.
 
 ## Clarify ambiguous replies
 
-- Treat a short reply such as ok or udah as ambiguous when it could mean the user sent the message themselves.
+- Treat a short reply such as ok or done as ambiguous when it could mean the user sent the message themselves.
 
 - Ask the user to clarify who sent the message when a short reply does not settle it.
 
@@ -2814,7 +2814,7 @@ This amendment corrects the messaging skill for WhatsApp sends made through a br
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2882,7 +2882,7 @@ description: Move or reschedule scheduled posts without touching the wrong serie
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2897,14 +2897,14 @@ description: Move or reschedule scheduled posts without touching the wrong serie
 
 ---
 name: social_publishing_slate_check_amendment
-description: Corrects the social publishing skill so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and tomorrow gaps are reported with proposed fills.
+description: Check the content slate before suggesting or scheduling social posts, so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and tomorrow gaps are reported with proposed fills.
 ---
 
 # Content Slate Schedule Check
 
 ## Check the current slate first
 
-- Apply this correction whenever you suggest material, fill empty slots, present or confirm what is planned for one or more social accounts, or list the accounts themselves.
+- Apply this skill whenever you suggest material, fill empty slots, present or confirm what is planned for one or more social accounts, or list the accounts themselves.
 
 - Find the connector that holds the scheduled posts with `muse.connector_search`, read its doc, and list the posts already scheduled or currently publishing for every account in scope before you suggest anything new.
 
@@ -2920,7 +2920,7 @@ description: Corrects the social publishing skill so suggestions check the exist
 
 ## Choose and explain the slot
 
-- Apply this correction whenever you pick a slot the user did not name, including a bare instruction to schedule a finished post.
+- Apply this skill whenever you pick a slot the user did not name, including a bare instruction to schedule a finished post.
 
 - Tell the user the chosen day and time in the report, and say why that slot. Name what occupies the nearer slots for that account, including mirror accounts that are already full when no mirror is added.
 
@@ -2954,7 +2954,7 @@ description: Corrects the social publishing skill so suggestions check the exist
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
@@ -2969,14 +2969,14 @@ description: Corrects the social publishing skill so suggestions check the exist
 
 ---
 name: social_publishing_slot_count_amendment
-description: Corrects the social publishing skill so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified instead of assumed from scheduling.
+description: Check slot counts whenever you schedule, replace or verify a social post, so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified instead of assumed from scheduling.
 ---
 
 # Scheduled Slot Count Check
 
 ## Count the slot, not just the post
 
-- Apply this correction whenever you schedule, replace, or verify a scheduled social post.
+- Apply this skill whenever you schedule, replace, or verify a scheduled social post.
 
 - List every post already scheduled for the target account and time before you create a new or replacement post, and keep each post id you find.
 
@@ -3016,7 +3016,7 @@ description: Corrects the social publishing skill so scheduling verifies exactly
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 

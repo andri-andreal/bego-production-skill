@@ -11,7 +11,7 @@ description: Build long videos on a VM that can restart at any time so work surv
 
 - Install command line tools under `<workspace>/tools` and never rely on a global install because a global install disappears when the VM is replaced.
 
-- Use the workspace copy of Codex at `your Codex install` and the workspace copy of Claude at `claude` for command work.
+- Use the workspace copies of the Codex and Claude Code command line tools for command work, not global installs.
 
 - Point `TMPDIR` and every frame cache into the workspace because `/tmp` is wiped on a restart and holds only 512 MB.
 
@@ -57,7 +57,7 @@ description: Build long videos on a VM that can restart at any time so work surv
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 

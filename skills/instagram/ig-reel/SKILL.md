@@ -135,11 +135,11 @@ Write it separately, every time. It is read before it is heard.
 
 ```
 HOOKS  (scored)
-  86  STRONG  #5  Time Collapse   "Proposals used to take me five hours. Twenty minutes now."
+  81  STRONG  #5  Time Collapse   "Proposals used to cost me 5 hours each. Now it's 20 minutes."
                                   on screen: 5 HOURS -> 20 MIN
-  71  STRONG  #1  Cost Confession "I billed four hours a week for formatting. For two years."
+  55  OK      #1  Cost Confession "I billed four hours a week for formatting. For two years."
                                   on screen: 2 YEARS WASTED
-  54  OK      #9  The Steal       "Steal the proposal template that did it."
+  37  WEAK    #9  The Steal       "Steal the proposal template that did it."
                                   on screen: STEAL THIS
 
 Shooting #5: the ratio is believable, it reads in one glance on screen,

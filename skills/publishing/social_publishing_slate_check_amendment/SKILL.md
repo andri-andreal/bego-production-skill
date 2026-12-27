@@ -1,13 +1,13 @@
 ---
 name: social_publishing_slate_check_amendment
-description: Corrects the social publishing skill so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and tomorrow gaps are reported with proposed fills.
+description: Check the content slate before suggesting or scheduling social posts, so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and tomorrow gaps are reported with proposed fills.
 ---
 
 # Content Slate Schedule Check
 
 ## Check the current slate first
 
-- Apply this correction whenever you suggest material, fill empty slots, present or confirm what is planned for one or more social accounts, or list the accounts themselves.
+- Apply this skill whenever you suggest material, fill empty slots, present or confirm what is planned for one or more social accounts, or list the accounts themselves.
 
 - Find the connector that holds the scheduled posts with `muse.connector_search`, read its doc, and list the posts already scheduled or currently publishing for every account in scope before you suggest anything new.
 
@@ -23,7 +23,7 @@ description: Corrects the social publishing skill so suggestions check the exist
 
 ## Choose and explain the slot
 
-- Apply this correction whenever you pick a slot the user did not name, including a bare instruction to schedule a finished post.
+- Apply this skill whenever you pick a slot the user did not name, including a bare instruction to schedule a finished post.
 
 - Tell the user the chosen day and time in the report, and say why that slot. Name what occupies the nearer slots for that account, including mirror accounts that are already full when no mirror is added.
 
@@ -57,7 +57,7 @@ description: Corrects the social publishing skill so suggestions check the exist
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 

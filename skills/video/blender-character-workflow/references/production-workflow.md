@@ -1,114 +1,114 @@
-# 人物制作与验收流程
+# Character production and validation workflow
 
-## 1. 输入与目标
+## 1. Inputs and goals
 
-新角色建模先执行 [技能入口中的九视图流程](../SKILL.md#建模第一步生成九视图参考)：水平 8 方向加正上方，默认不含正下方；完成生成和检查后再进入下方配准与制作。已有合格参考复用，局部修模不重复生成。
+For a new character model, run [the nine-view workflow in the skill entry point](../SKILL.md#first-modeling-step-generate-nine-view-references) first: 8 horizontal directions plus directly above, with no view from directly below by default. Move on to the alignment and production steps below only after generation and checks are complete. Reuse existing acceptable references, and do not regenerate them for local model repairs.
 
-建立简短任务记录：目标人物、主参考、制作范围、静态/动画/打印等用途、需要保留的对象、期望交付格式。阶段标准取决于用途，不预设所有人物都需要绑定或水密网格。
+Create a short task record: target character, primary reference, scope of work, intended use (static, animation, printing, and so on), objects to preserve, and expected delivery format. Stage criteria depend on the intended use; do not assume every character needs rigging or a watertight mesh.
 
-对参考分类：原始图、用户批准的图、生成补图、人工推断。视图名称为“正面/侧面”不代表相机已知或几何一致。比较眼线、鼻底、嘴线、下巴和头顶在不同图中的关系；冲突时先选主参考，将其余视图作为风格或体积约束。影响人物身份的冲突需要用户选择，普通隐藏区域可合理补全并记录。
+Classify the references: original image, user-approved image, generated fill-in image, human inference. A view named "front" or "side" does not mean its camera is known or its geometry consistent. Compare how the eye line, nose base, mouth line, chin, and top of the head relate across images. When they conflict, choose a primary reference first and use the other views as style or volume constraints. Conflicts that affect the character's identity need the user's choice; ordinary hidden areas can be reasonably filled in and recorded.
 
-留存原图，配准副本记录裁切及等比缩放。比较图不能为追求吻合而单独拉伸渲染。可以生成补图帮助讨论，但新增视图尚需几何一致性检查。
+Keep the source image, and record cropping and uniform scaling for the alignment copy. Comparison images must not stretch the render on its own to force a match. You may generate fill-in images to help discussion, but added views still need a geometric consistency check.
 
-## 2. 基线与工具
+## 2. Baseline and tools
 
-检查可用 Blender 可执行文件、版本、插件/连接状态和既有工程。读取旧脚本的输入依赖与写出路径再运行，避免覆盖手工版本。背景进程写入的文件不要同时在 UI 保存。
+Check the available Blender executable, version, add-on/connection status, and existing projects. Read an old script's input dependencies and write paths before running it, so it does not overwrite a manual version. Do not save a file in the UI while a background process is writing to it.
 
-推荐按项目需要设置：原始参考目录、导入资源、制作脚本、版本工程、渲染和检查报告。为每次实质迭代记录输入版本、改动目标、固定相机、输出路径及观察结果。不要仅保存最后一张漂亮截图。
+Suggested setup, according to project needs: directories for original references, imported assets, production scripts, versioned projects, renders, and check reports. For each substantive iteration, record the input version, the goal of the change, the fixed camera, the output path, and what was observed. Do not save only the last good-looking screenshot.
 
-模板适配应检查眼口边流、头部体积、UV、材质及目标用途。程序化基本体可用于比例草模；需要精细人脸时，根据失败部位使用模板变形、局部重拓扑或雕刻。参数化方法本身不是禁用项，但需要有适合目标风格的表示和反馈。
+When adapting a template, check eye and mouth edge flow, head volume, UVs, materials, and the target use. Procedural primitives can serve for proportion rough models; when a refined face is needed, use template deformation, local retopology, or sculpting according to where it fails. Parametric methods are not forbidden as such, but they need a representation and feedback that suit the target style.
 
-准确记录实际方法：人工估计截面、手写深度场和参考投射不能称为训练模型推理或自动多视图优化。真人重建方法是否适合二次元，应检查其形状先验和实际输出；不能仅因使用了人脸模板就声称应用了某个重建算法。
+Record the actual method accurately: manually estimated cross-sections, handwritten depth fields, and reference projection must not be described as trained-model inference or automatic multi-view optimization. To judge whether a method for reconstructing real people suits anime-style characters, check its shape priors and actual output; using a face template does not by itself justify claiming that a particular reconstruction algorithm was applied.
 
-## 3. 相机与粗形
+## 3. Cameras and rough form
 
-先设定统一坐标轴、单位、画幅和参考板。正面与侧面配准时先对齐可识别标志，记录投影方式和参数。正交相机适合近似正交设定；摄影或明显透视插画需考虑焦距与透视。不要借修改头部去抵消相机错误。
+Set up consistent axes, units, frame, and reference boards first. When aligning front and side views, align recognizable landmarks first and record the projection type and parameters. An orthographic camera suits approximately orthographic reference art; photographs or illustrations with obvious perspective need focal length and perspective taken into account. Do not modify the head to cancel out a camera error.
 
-先观察头颅、颧颊、下颌、下巴和五官间距。在灰模下比较正面、侧面、约 30–45° 斜侧面；只有存在可配准的对应原图时，斜侧面才用于定量对照，否则用于检查曲面连续性、体积和遮挡。
+Look at the skull, cheekbones and cheeks, jaw, chin, and feature spacing first. Compare front, side, and roughly 30–45° three-quarter views on a grey model. Use the three-quarter view for quantitative comparison only when there is a corresponding source image that can be aligned; otherwise use it to check surface continuity, volume, and occlusion.
 
-低密度阶段解决比例。细分提高光滑度，不自动改善脸型。保留修改前后同相机渲染，检查一个视角变好时是否破坏其他视角。
+Solve proportions at the low-density stage. Subdivision increases smoothness; it does not automatically improve the face shape. Keep same-camera renders from before and after each change, and check whether improving one view damages others.
 
-截面或深度场头壳还要检查下巴至底部收口的侧面曲线：正面轮廓正确、网格闭合，仍可能出现向后回卷或悬垂鼓包。不要等完整发型和整套高精度图输出后才做脸部灰模。局部只改深度可保留已配准的正交正面位置，但不保证透视或斜侧外观不变；同时复核相邻附件和原 UV 的新畸变。圆弧封口只是试验选项，出现新鼓包就退回基线，不能当成通用修复。
+For head shells built from cross-sections or depth fields, also check the side curve where the chin closes toward the underside: even with a correct front silhouette and a closed mesh, there can still be a backward curl or an overhanging bulge. Do not wait until the full hairstyle and complete high-quality image set are output before checking the face as a grey model. Changing only depth locally can preserve an already aligned orthographic front position, but does not guarantee that the perspective or three-quarter appearance stays the same; also re-check adjacent attachments and any new distortion in the original UVs. Closing with an arc is only one option to try; if a new bulge appears, go back to the baseline, and do not treat it as a universal fix.
 
-重采样或体素重建可用于静态曲面整理，但要先保留原头部和绘色 UV，再用正、侧、斜侧灰模决定是否采用。通过最近表面转移 UV 后，重新检查真实取样、棋盘和数值；转移成功不保证语义对齐或无畸变。平滑只能处理其影响范围内的起伏，不能证明下巴比例及侧面收口合理，也不能据此宣称获得动画拓扑。
+Resampling or voxel remeshing can be used to clean up static surfaces, but keep the original head and its painted UVs first, then decide whether to adopt the result from front, side, and three-quarter grey models. After transferring UVs by nearest surface, re-check actual sampling, the checker pattern, and the values; a successful transfer does not guarantee semantic alignment or freedom from distortion. Smoothing handles only undulations within its range of influence. It cannot prove that the chin proportions and side closure are reasonable, nor justify claiming animation-ready topology.
 
-修复鼻口深凹和尖下巴时，同时检查正面下颌宽度，避免把“连续、柔和”做成圆胖脸。必要时分别控制下脸宽度与中央侧面深度，并核对耳部位置。保留纠正后的基线，后续头发修改不应顺带改变脸型。截面头壳可作为静态修形的一种表示，动画用途仍需独立验证拓扑与形变。
+When fixing deep hollows around the nose and mouth or a pointed chin, also check the jaw width from the front, so that "continuous and soft" does not turn into a round, chubby face. Where necessary, control lower-face width and central side depth separately, and verify the ear position. Keep the corrected baseline; later hair changes should not alter the face shape along the way. A cross-section head shell can be one representation for static shaping; animation use still needs separate verification of topology and deformation.
 
-灰模有条带或折痕时，先区分真实曲面、法线和材质问题。若已平滑、无自定义法线且共边绕序一致时仍有条带，应检查低频形体、顶点布局和变形过渡，而非反复开启平滑或增加细分。
+When a grey model shows banding or creases, first distinguish problems of the actual surface, the normals, and the material. If banding remains when the mesh is already smooth-shaded, has no custom normals, and has consistent winding across shared edges, check the low-frequency form, vertex layout, and deformation transitions instead of repeatedly enabling smoothing or adding subdivisions.
 
-## 4. 完整脸部
+## 4. Complete face
 
-| 部位 | 需要检查的关系 | 典型失败表现 |
+| Area | Relationships to check | Typical failures |
 |---|---|---|
-| 眼部 | 眼面/眼球深度、上下眼睑厚度、眼角闭合、眉睫贴合 | 浮在脸上的贴片、眼睑缝隙、转侧后塌陷 |
-| 眉毛 | 弧度、眉头眉尾收尖、中段粗细，以及与刘海的遮挡 | 等宽粗线、悬浮、几何眉线与头发纹理中的眉线重影 |
-| 鼻部 | 鼻根到鼻尖与鼻底的体积过渡 | 正面像原图但侧面为平板或尖刺 |
-| 嘴部 | 唇缝、口角、上下唇与口周连接 | 线条悬浮、端点重合退化、闭嘴仍露缝 |
-| 下颌 | 颊部向下巴的连续过渡；包含脖子时再检查衔接 | 正面变宽、折痕、锯齿、穿插或可见开口 |
-| 耳部 | 耳根贴合、耳缘、凹入耳窝、耳垂和侧向厚度 | 仅椭球或正面贴片、耳窝反凸、与头部悬空 |
+| Eyes | Eye-surface/eyeball depth, upper and lower eyelid thickness, closed eye corners, brows and lashes seated on the surface | Decals floating on the face, eyelid gaps, collapse when turned to the side |
+| Eyebrows | Arc, tapered inner and outer ends, thickness in the middle, and occlusion by the bangs | Uniform thick lines, floating, geometric brow lines doubling with brow lines in the hair texture |
+| Nose | Volume transition from bridge to tip and base | Looks like the source from the front but is a flat plate or a spike from the side |
+| Mouth | Lip seam, mouth corners, connection between the lips and the surrounding area | Floating lines, degenerate coincident endpoints, a gap still visible when the mouth is closed |
+| Jaw | Continuous transition from cheeks to chin; check the junction only when a neck is included | Widened front, creases, jagged edges, intersections, or visible openings |
+| Ears | Seated ear root, ear rim, recessed concha, earlobe, and side thickness | Only an ellipsoid or a front decal, a concha that bulges outward, floating off the head |
 
-风格化眼面可以满足静态展示，但不能因此宣称具有可转动眼球或闭眼能力。若需动画，加入与风格一致的视线、眼睑变形及口腔结构，并测试实际形变。
+A stylized eye surface can be enough for static presentation, but that does not justify claiming eyeballs that can rotate or eyes that can close. If animation is needed, add gaze, eyelid deformation, and mouth interior structure consistent with the style, and test the actual deformation.
 
-修改表面或拓扑后，将眉睫、眼睑、嘴唇及鼻托等附属件重新对准最终求值表面；旧解析深度或旧投射目标可能已失效。射线贴合时检查命中与层间距，并在正、侧、斜侧检查轮廓和穿插，不能只沿单一相机方向推到前面。保留装配连接，修正鼻托嵌入时也要核对其支架。
+After modifying the surface or topology, realign brows, lashes, eyelids, lips, nose pads, and other attachments to the final evaluated surface; old analytic depths or old projection targets may no longer be valid. When seating by ray casting, check hits and layer clearance, and check silhouettes and intersections from the front, side, and three-quarter views; do not simply push parts forward along a single camera direction. Preserve assembly connections, and when fixing embedded nose pads also verify their supports.
 
-程序化制作时优先让眼面、睑沿和眉睫引用同一最终脸面函数或投射目标，避免各自使用过期深度。换掉低清眼部贴图时，盘点其中烘焙的眼线、睫毛和眼角，将仍需要的部分显式重建；检查眼部实际材质赋值，打包列表里有图片不说明它仍被使用。程序化虹膜可以避免像素化，但新增细节属于设计，眼形、虹膜比例与表情仍需对照原图。鼻尖提示和嘴线还须检查侧面，避免小球或粗线形成新的凸刺。
+In procedural work, preferably have the eye surfaces, lid margins, brows, and lashes all reference the same final face-surface function or projection target, so none of them uses outdated depths. When replacing low-resolution eye textures, take stock of the eyeliner, lashes, and eye corners baked into them, and explicitly rebuild the ones still needed. Check the materials actually assigned to the eyes; an image in the packed list does not mean it is still in use. A procedural iris avoids pixelation, but the added detail is design; eye shape, iris proportions, and expression still need comparison with the source image. Nose-tip cues and mouth lines must also be checked from the side, so that small spheres or thick lines do not form new spikes.
 
-## 5. 头发与材质
+## 5. Hair and materials
 
-先建立发际线、刘海轮廓、头顶和后脑体积，再分主发束和小发束。检查根部朝向、层间遮挡、尖端粗细及鬓角连接；重复等宽发束容易产生均匀条带感。
+Establish the hairline, bangs silhouette, and the volume of the crown and back of the head first, then split into main strands and small strands. Check root direction, occlusion between layers, tip thickness, and the sideburn connection; repeated strands of equal width easily look like uniform banding.
 
-头发可用曲线、实体发束或发片，按风格及性能需求选择。静态发片检查背面、透明排序和斜角轮廓。需要模拟时再规划根部约束、碰撞和必要简化。
+Hair can use curves, solid strands, or hair cards, chosen by style and performance needs. For static hair cards, check the back side, transparency sorting, and the silhouette at oblique angles. Plan root constraints, collisions, and necessary simplification only when simulation is needed.
 
-原画 UV 投射可以帮助颜色对齐，但其内置光影会掩盖错误曲面。至少保留一组中性材质、隐藏头发的脸部观察。眼睛等低分辨率裁图不能通过放大恢复原本不存在的细节。
+Projecting the original art through UVs can help color alignment, but its built-in light and shadow hides incorrect surfaces. Keep at least one set of face views with a neutral material and the hair hidden. Low-resolution crops, such as the eyes, cannot regain detail that was never there by being enlarged.
 
-按可见问题选择结构修复，不把某个角色的发束数量、分缝或参数当通用模板：
+Choose structural fixes according to the visible problem, and do not use one character's strand count, parting, or parameters as a universal template:
 
-| 可见问题 | 优先检查与修复 | 复核方式 |
+| Visible problem | Check and fix first | How to re-check |
 |---|---|---|
-| 帽沿、齐平断根 | 整个发束截面是否埋入头顶壳体；按半厚度留出空间，连接发旋与侧后发根 | 正、侧、背及去纹理头发；只抬中心线可能仍穿壳 |
-| 额前直线与颞部露皮三角 | 刘海下层遮挡、鬓角根部覆盖；下层边缘随主束错落 | 近景和斜侧面；不要降低整圈直帽沿遮住缺口 |
-| 宽叶片、帘状后发、重复钩尾 | 参考中的主束走向、宽度变化、长短层次、空隙及左右差异 | 先少量主束核对正侧背体积，再加伴随细束；随机长度和更多等宽线不能代替设计 |
-| 正面有长发，侧面体积不足 | 后脑至发尾的纵深随高度变化，内外层遮挡 | 固定侧面相机；同步变形发束、描边和高光几何，避免细节浮离 |
-| 猫耳正面硬三角、侧面薄片 | 耳窝厚度和朝向；旋转后重新核对耳根外扩与整体轮廓 | 正侧面一起看；内耳与毛簇随最终耳壳表面贴合 |
-| 耳毛像重复白片 | 连续毛簇本体、方向和轮廓，再补细毛尖 | 近景、侧面；耳壳变动后重新贴合，投射无命中须诊断，不能任意补深度 |
-| 发夹像圆杆、呆毛侧面消失 | 薄片挤出和适量倒角、曲线纵深 | 对照配饰截面及两个视角；参考含绘画调整时记录三维折中 |
+| Cap brim, roots cut off in a straight line | Whether the whole strand cross-section is buried in the scalp shell; leave room for half the thickness and connect the hair whorl to the side and back roots | Front, side, back, and untextured hair; raising only the centerline may still pierce the shell |
+| Straight line across the forehead and exposed skin triangles at the temples | Occlusion under the bangs, root coverage at the sideburns; stagger the lower layer's edge to follow the main strands | Close-ups and three-quarter views; do not hide the gap by lowering a whole ring of straight cap brim |
+| Wide blades, curtain-like back hair, repeated hooked ends | Main strand direction, width variation, long and short layers, gaps, and left-right differences in the reference | Verify front, side, and back volume with a few main strands first, then add accompanying fine strands; random lengths and more equal-width lines are no substitute for design |
+| Long hair visible from the front but not enough volume from the side | How depth from the back of the head to the hair ends varies with height, and occlusion between inner and outer layers | Fixed side camera; deform strands, outlines, and highlight geometry together so details do not float away |
+| Cat ears as hard triangles from the front and thin sheets from the side | Concha thickness and orientation; after rotating, re-check the outward flare of the ear root and the overall silhouette | Look at front and side together; seat the inner ear and fur tufts on the final ear-shell surface |
+| Ear fur like repeated white flakes | Continuous tuft body, direction, and silhouette first, then fine fur tips | Close-up and side view; reseat after ear-shell changes. Projections with no hit must be diagnosed, not given an arbitrary depth |
+| Hair clips like round rods, ahoge that vanishes from the side | Thin extrusion with a moderate bevel, curve depth | Compare the accessory cross-section and both views; when the reference includes artistic adjustments, record the 3D compromise |
 
-静态插画复刻中，如何选择程序材质或原画局部 UV、保留柔光与腮红、排查白底与层间露色，见 [静态插画质感与遮挡诊断](static-illustration-finish.md)。
+For static illustration recreation — choosing between procedural materials and local UVs from the original art, preserving soft light and blush, and tracking down white background and color exposed between layers — see [Static illustration finish and occlusion diagnosis](static-illustration-finish.md).
 
-发根穿插、轮廓和留白修好后，再设计局部高光带与遮挡阴影。纵向噪声不等于参考中的发丝组织。检查发束有意层叠与异常穿出，不把多层发型宣称为完全无自交或可打印实体。
+Design local highlight bands and occlusion shadows only after root intersections, silhouettes, and negative space are fixed. Longitudinal noise is not the strand organization seen in the reference. Distinguish intentional strand layering from abnormal poke-through, and do not claim that a multi-layer hairstyle is completely free of self-intersection or a printable solid.
 
-## 6. 全身与动画扩展
+## 6. Full-body and animation extension
 
-本节提供按用途扩展的工作指导。当前公开包未附全身和动画的端到端验证案例，不据此宣称绑定、动画或目标引擎兼容性已经验证。
+This section gives working guidance for extending by intended use. The current public package includes no end-to-end validated full-body or animation case, so do not claim on this basis that rigging, animation, or target-engine compatibility has been verified.
 
-完整人物任务中，先建立身高比例、躯干、四肢、手脚和姿态，再制作服装及配饰；参考平面和肩领片不算人体。服装检查厚度、层次及与身体的交叠。真实尺度、UV 布局、贴图规格、网格预算和导出格式按目标平台决定。
+In a complete character task, establish height proportions, torso, limbs, hands and feet, and pose first, then make clothing and accessories; reference planes and shoulder/collar pieces do not count as a body. For clothing, check thickness, layering, and overlap with the body. Real-world scale, UV layout, texture specs, mesh budget, and export format depend on the target platform.
 
-有动画需求时进行适合变形的拓扑整理、骨骼、权重和表情设置。至少测试颈部转动、肩肘膝弯曲，以及请求中的眨眼、视线和口部动作；检查形变后穿插。导出需求必须实际导出并回读或在目标工具验证，不仅确认文件存在。
+When animation is needed, prepare deformation-friendly topology, bones, weights, and expressions. Test at least neck rotation and shoulder, elbow, and knee bending, plus any blinking, gaze, and mouth movement requested; check for intersections after deformation. Export requirements must be met by actually exporting and then reading the file back or verifying it in the target tool, not only by confirming that the file exists.
 
-打印用途单独验证封闭性、壁厚等要求；实时角色的发片边界和打印实体不能共用同一个“全部通过”判断。
+For printing, verify closure, wall thickness, and similar requirements separately; hair-card boundaries of a real-time character and a printable solid cannot share one "all passed" verdict.
 
-## 7. 三类验收证据
+## 7. Three kinds of validation evidence
 
-| 类别 | 检查证据 | 不能由此推断 |
+| Category | Evidence to check | What it does not show |
 |---|---|---|
-| 外形 | 固定相机实际渲染、轮廓、五官比例、灰模和斜侧面观察 | 少数关键点接近不代表整体相似 |
-| 工程 | 文件重开、依赖可用、坐标有限、退化面、异常边、法线及必要的交叠检查 | 网格检查通过不代表人物好看或水密 |
-| 用途 | 静态多角度展示、指定动作、目标格式回读等实际测试 | 静态检查通过不代表动画、打印、所有引擎均可用 |
+| Appearance | Actual fixed-camera renders, silhouette, feature proportions, grey models, and three-quarter observation | A few close key points do not mean overall likeness |
+| Project | File reopens, dependencies available, finite coordinates, degenerate faces, abnormal edges, normals, and necessary overlap checks | Passing mesh checks does not mean the character looks good or is watertight |
+| Use | Actual tests such as static multi-angle presentation, specified motions, and target-format read-back | Passing static checks does not mean animation, printing, or every engine will work |
 
-指标报告记录：参考及版本、相机、画幅、测量区域、样本数量、配准假设、原始网格/修改器求值网格/最终渲染的测量对象。
+Metric reports record: reference and version, camera, frame, measured area, sample count, alignment assumptions, and whether the measurement was taken on the original mesh, the modifier-evaluated mesh, or the final render.
 
-穿插检查按实际风险列出对象组合，并说明使用求值表面求交、点采样还是中心线测试。发丝中心线在头壳外侧，不证明带半径的整根发丝安全；有限采样也可能漏掉细小穿出。需要验证实际间距时纳入截面、厚度和修改器结果，结合问题视角观察。耳根、鼻托等有意接合单列，不能把若干对象组合的零命中写成整个装配无穿模；头壳封闭也不代表所有发片水密。
+For intersection checks, list object pairs according to actual risk, and state whether evaluated-surface intersection, point sampling, or a centerline test was used. A strand centerline outside the head shell does not prove that the whole strand, with its radius, is clear; limited sampling can also miss small protrusions. When actual clearance must be verified, include cross-section, thickness, and modifier results, and combine this with looking at the problem views. List intentional joins such as ear roots and nose pads separately. Do not write zero hits for several object pairs as zero clipping across the whole assembly; likewise, a closed head shell does not mean that all hair cards are watertight.
 
-轮廓应测最终渲染或修改器求值结果；基准顶点或中心剖面可用于诊断，但不能替代可见轮廓。少量人工拟合点可能直接来自建模约束，接近零误差只说明约束实现。保留其他视角、未参与拟合的轮廓区域和整体视觉观察，避免把拟合误差当独立验收。
+Measure silhouettes on the final render or the modifier-evaluated result; base vertices or a central cross-section can be used for diagnosis but cannot replace the visible silhouette. A few manually fitted points may come directly from modeling constraints, so near-zero error shows only that the constraint was implemented. Keep other views, silhouette areas not involved in the fit, and overall visual observation, so that fitting error is not mistaken for independent validation.
 
-即使少量人工样本的像素误差很小，且有限网格检查通过，整体轮廓、风格和人物身份仍可能不符合参考。不要把此类数字设成通用相似度阈值；没有公开、可复核的评估数据时，不宣称量化还原精度。
+Even when the pixel error on a few manual samples is very small and limited mesh checks pass, the overall silhouette, style, and character identity may still not match the reference. Do not set such numbers as universal likeness thresholds, and do not claim quantified recreation accuracy without public, reviewable evaluation data.
 
-## 8. 迭代、交付和中止
+## 8. Iterating, delivering, and stopping
 
-每轮先写最主要的可见问题，再改对应结构，渲染相同视角，对比改善与退化。核心问题持续不变时，重新检查相机、输入一致性及几何方法，必要时回到粗形或更换模板；不要把版本数量当成进展。
+In each round, write down the most important visible problem first, then change the corresponding structure, render the same view, and compare improvements and regressions. When a core problem does not change, re-check the camera, input consistency, and geometric method, and if necessary go back to the rough form or change the template; do not treat the number of versions as progress.
 
-维护当前请求的待修项及保留约束，区分“已实施”“已目视复核”“工程检查通过”和“用户认可外形”。用户要求继续完成其他问题时，不因一项修好就结束；用户后续要求局部调整，也不代表其已认可此前全部相似度。检查应与改动成比例：独立去颈只需验证删除、保留对象和相关视图，无需重建整个角色。
+Maintain the open fixes and preservation constraints of the current request, and distinguish "implemented", "visually re-checked", "project check passed", and "appearance accepted by the user". When the user has asked for other issues to be completed, do not stop because one is fixed; a later request for a local adjustment also does not mean the user has accepted all of the earlier likeness. Checks should be proportionate to the change: a standalone neck removal needs only verification of the deletion, the preserved objects, and the relevant views, not a rebuild of the whole character.
 
-最终从明确版本保存工程并打包所需纹理，重新打开检查。对外说明当前范围、实际完成项、已做验证及剩余缺口。建议使用“草模”“修形检查点”“静态交付”“动画验证通过”等准确状态，不以文件名 `final` 或 `restored` 作为成功依据。
+At the end, save the project from an explicit version, pack the required textures, and reopen it to check. Tell the user the current scope, what was actually completed, what was verified, and what gaps remain. Use accurate states such as "rough model", "shaping checkpoint", "static delivery", or "animation verified", and do not take a file name of `final` or `restored` as grounds for success.
 
-用户叫停或清理时停止制作。清理前检查仍在运行的相关任务和打开工程；只处理授权范围，优先可恢复移动并记录原路径，验证项目残留。保留的渲染、日志及脚本是历史证据，文档要说明原生工程是否仍存在。
+Stop production when the user calls a halt or asks for cleanup. Before cleaning up, check for related tasks still running and for open projects; handle only the authorized scope, prefer recoverable moves with original paths recorded, and verify what remains of the project. Renders, logs, and scripts that are kept are historical evidence, and the docs must state whether the native project still exists.

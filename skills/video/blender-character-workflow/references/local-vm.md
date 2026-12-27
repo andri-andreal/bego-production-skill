@@ -47,13 +47,13 @@ Substitutes, in order of preference:
    hidden structure marked as design completion (upstream allows adjusting
    view scope explicitly; never silently).
 
-## Scope honesty for our brands
+## Scope limits for brand videos
 
 - Upstream is anime/static-illustration head-and-hair focused; full body,
   rigging, animation, printing have guidance but no end-to-end validation.
   Do not promise animated characters from this skill alone — pair with
   BoneDry rigging or H3 if motion is needed.
-- Skill text is Chinese; that is fine for Codex/Claude/Muse. Keep invocation
-  name `blender-character-workflow`.
+- Skill text here is an English translation; the upstream original is Chinese.
+  Keep invocation name `blender-character-workflow`.
 - License MIT for skill/docs/scripts; character reference art rights are
   separate — original characters only for brand videos.

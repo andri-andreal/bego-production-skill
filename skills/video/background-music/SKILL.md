@@ -6,7 +6,7 @@ description: Generate and mix royalty-free background music (BGM) for short vide
 # background-music
 
 Original in-house skill. The bed is synthesized locally, so it is
-royalty-free and safe for commercial brand videos (your brands). Never substitute a
+royalty-free and safe for commercial brand videos. Never substitute a
 downloaded/copyrighted track unless the user supplies it or its
 licence is verified.
 
@@ -34,7 +34,7 @@ ffmpeg -i video.mp4 -i vo.wav -i bgm.wav -filter_complex \
  -map 0:v -map "[a]" -c:v copy -c:a aac -shortest out.mp4
 ```
 
-Rules learned on this user's videos:
+Rules learned in production:
 - Voice-over stays one continuous track at +0.5 s offset; never speed
   it up or trim pauses to fit music. Music adapts to VO, not reverse.
 - Final loudness about -14 LUFS for IG/TikTok/YouTube Shorts; check
@@ -54,8 +54,8 @@ Rules learned on this user's videos:
 
 ## Install / reinstall (VM is replaced; only <workspace> survives)
 
-Canonical copy lives in `this skill folder`.
-Install into Claude Code with:
+Keep the canonical copy of this folder in a directory that survives, shown
+below as `<skills-dir>`. Install into Claude Code with:
 
 ```bash
 ln -sfn <skills-dir>/background-music ~/.claude/skills/background-music

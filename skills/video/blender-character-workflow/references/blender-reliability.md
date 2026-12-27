@@ -1,95 +1,95 @@
-# Blender 执行与版本可靠性
+# Blender execution and version reliability
 
-这些规则适用于脚本构建、自动取景和已有工程修复。它们验证执行与产物身份，不证明造型相似。
+These rules apply to scripted builds, automatic framing, and repairs to existing projects. They verify execution and the identity of outputs; they do not prove likeness.
 
-## 构建失败不能进入后续渲染
+## A failed build must not proceed to rendering
 
-Blender Python 抛异常时，默认进程退出码可能仍为零；旧 `.blend` 留在原路径，后续渲染便会生成貌似成功的旧结果。曲线坐标解包等构建错误也必须中止后续阶段。
+When Blender Python raises an exception, the process exit code may still be zero by default. The old `.blend` stays at its original path, and later renders then produce old results that look successful. Build errors such as failed curve-coordinate unpacking must also stop the stages that follow.
 
-- 在 `--python` 前传入 `--python-exit-code 1`，调用端使用 `subprocess.run(..., check=True)` 或等价失败中止机制。构建失败后停止依赖它的渲染、检查和完成报告。
-- 保存分阶段日志，核对本轮预期部件或属性，再从实际保存文件重开检查。输出路径存在、文件时间或返回码不能单独证明新改动已生成。
-- 多阶段或容易混淆版本的构建，记录输入、脚本、工程和渲染的版本/哈希。只读验收不要顺手重写源工程。哈希用于关联证据，不作相似度评分。
-- 生成脚本、内嵌脚本和重现说明应对应交付版本。局部修补后的模型若仍保留旧生成器，明确“基线构建 + 修补”的顺序，避免重跑恢复已删除部件。
-- 复用多版本脚本时，检查同名模块实际载入的 `__file__`；辅助模块修改 `sys.path` 可能使后续导入误选旧版检查或构建脚本。使用独立包名或明确文件路径绑定需要的模块，先确认其顶层代码是否会打开、保存工程，再执行依赖阶段。
+- Pass `--python-exit-code 1` before `--python`, and have the caller use `subprocess.run(..., check=True)` or an equivalent abort-on-failure mechanism. After a build failure, stop the renders, checks, and completion reports that depend on it.
+- Save per-stage logs, verify the parts or attributes expected from this round, then reopen the actual saved file to check it. An existing output path, a file timestamp, or a return code cannot on its own prove that the new changes were generated.
+- For multi-stage builds, or builds whose versions are easily confused, record the versions/hashes of inputs, scripts, projects, and renders. Do not casually rewrite the source project during read-only validation. Hashes link pieces of evidence; they are not a likeness score.
+- Generation scripts, embedded scripts, and reproduction notes should correspond to the delivered version. If a locally patched model still keeps its old generator, state the order "baseline build + patches" explicitly, so a rerun does not bring back deleted parts.
+- When reusing scripts across versions, check the `__file__` actually loaded for modules with the same name; a helper module that modifies `sys.path` can make later imports pick up an old check or build script by mistake. Bind the modules you need with unique package names or explicit file paths, and confirm whether their top-level code opens or saves projects before running dependent stages.
 
-## 批量变形与附属几何
+## Batch deformation and attached geometry
 
-网格顶点坐标是三维；曲线 Poly/NURBS 点的 `co` 含第四维权重。几何计算取前三维，写回保留第四维；Bezier 点按其实际类型处理。不要让同一坐标解包假设覆盖所有对象。
+Mesh vertex coordinates are three-dimensional; the `co` of curve Poly/NURBS points includes a fourth, weight dimension. Use the first three dimensions for geometry calculations and preserve the fourth when writing back; handle Bezier points according to their actual type. Do not apply one coordinate-unpacking assumption to every object.
 
-发束与其描边、高光条等附属几何使用一致的形变和坐标空间；表面投射失败应记录对象与命中状态并修正目标或方向，不能用任意深度悄悄代替。限定变形对象集合，避免影响相机、灯光或不相关部件。
+Use the same deformation and coordinate space for hair strands and their attached geometry, such as outlines and highlight strips. When surface projection fails, record the object and hit status and fix the target or direction; do not silently substitute an arbitrary depth. Limit the set of objects being deformed so that cameras, lights, and unrelated parts are not affected.
 
-### 原生毛发曲线与着色模式
+### Native hair curves and shading modes
 
-原生 `CURVES` 与旧 `CURVE` 的数据接口分别处理，不套用旧样条的四维坐标假设。检查实际位置、半径属性及对象变换；将全控制点的有限值/半径有效性检查，与对最终头壳的间距采样分开记录。间距检查纳入半径并统一坐标空间，注明采样间隔、数量及未覆盖的曲线插值和发丝间接触，不将控制点零命中推广为连续发丝完全无穿插。
+Handle the data interfaces of native `CURVES` and legacy `CURVE` separately, and do not apply the old splines' four-dimensional coordinate assumption. Check actual positions, radius attributes, and object transforms. Record the finite-value/radius validity check over all control points separately from the sampled clearance to the final head shell. Clearance checks must include the radius and use one coordinate space; state the sampling interval and count, and note that curve interpolation and strand-to-strand contact are not covered. Do not extend zero hits at control points into a claim that continuous strands have no intersections at all.
 
-切换毛发散射模型后，重新查询当前版本与模式可用的输入；节点输入集合中出现的名称不一定在当前模式生效。不要在 HUANG 模式盲写 CHIANG 专用控制项。先做少量细丝的实际着色检查，再用于整头；不把某次设备、版本或反射系数写成固定依赖。
+After switching the hair scattering model, query again which inputs are available for the current version and mode; a name that appears in the node's input collection does not necessarily take effect in the current mode. Do not blindly write CHIANG-only controls in HUANG mode. Check actual shading on a small number of strands before applying it to the whole head, and do not write one session's device, version, or reflection coefficients as fixed dependencies.
 
-## 比较相机与展示取景
+## Comparison cameras and presentation framing
 
-配准相机用于前后对照，保持投影、画幅和尺度。新增长发超出展示画面时，可以单独调整展示相机，不能把重新取景当作几何改善。
+The alignment camera is for before/after comparison: keep its projection, frame, and scale. If newly added long hair extends beyond the presentation frame, you may adjust the presentation camera separately, but reframing must not be counted as a geometry improvement.
 
-自动取景曾受空对象的 `bound_box` 哨兵值影响，导致模型异常缩小；有限数值检查发现不了这种错误。对待展示几何取依赖图求值结果，必要时用 `evaluated_object.to_mesh()` 获取实际顶点，跳过空结果，并在读取后 `to_mesh_clear()`。将顶点从对象空间变换到世界空间，再到相机空间；正交取景同时考虑宽高、画幅比例、中心与余量。透视相机需按其投影计算，不能套用正交尺度。
+Automatic framing has previously been thrown off by sentinel `bound_box` values of empty objects, making the model abnormally small; a finite-value check does not catch this. Take dependency-graph evaluated results for the geometry to be shown, use `evaluated_object.to_mesh()` where necessary to get the actual vertices, skip empty results, and call `to_mesh_clear()` after reading. Transform vertices from object space to world space and then to camera space; orthographic framing must account for width and height, aspect ratio, center, and margin. Perspective cameras need calculations based on their own projection; orthographic scale does not apply.
 
-最终看图确认既无裁切，也没有过量留白。仅断言全部顶点在画幅内，会放过模型缩得过小的问题。
+Finally, look at the image to confirm there is neither cropping nor excessive empty space. Merely asserting that all vertices are inside the frame will miss a model that has been shrunk too much.
 
-## 灰模与诊断隔离
+## Isolating grey models and diagnostics
 
-使用独立检查场景、材质覆盖和灯光数据，避免修改共享灯光影响正式渲染。重复执行时设置明确能量，不要每次在现有能量上再乘系数。保持前后灰模相机与照明一致；脸部隐藏头发，头发另做去纹理检查。
+Use a separate check scene, material overrides, and light data so that modifying shared lights does not affect final renders. Set explicit energy values on repeated runs; do not multiply the existing energy by a factor each time. Keep the camera and lighting identical between before and after grey models; hide the hair for the face, and check the hair separately with its textures removed.
 
-注明诊断覆盖的变化：统一不透明灰模会让镜片变实心，并显露正式材质中渐隐的发片边缘；UV 棋盘若隐藏无图片曲线或镜片，也需列明。用保留 alpha 的中性版本和正式渲染区分可见缺陷与底层结构，不能把诊断图当成相同条件的成品外观。
+State what a diagnostic override changes: a uniform opaque grey model turns lenses solid and exposes hair-card edges that fade out in the final material; if a UV checker hides image-free curves or lenses, list that too. Use a neutral version that keeps alpha together with the final render to separate visible defects from underlying structure; do not treat a diagnostic image as the finished look under the same conditions.
 
-## 保留用户状态与最小修改
+## Preserving user state and making minimal changes
 
-修改已有工程前核对当前磁盘文件与 UI 状态：文件名、未保存标记、用户刚完成的保存都可能改变有效输入。存在未保存修改时先保留可恢复副本；无法安全取得时说明具体缺口，不以旧磁盘版本覆盖。UI 状态变化后重新读取，后台与 UI 不并发保存同一文件。用户切到新场景后，不为展示结果强行重新打开旧工程。
+Before modifying an existing project, compare the current file on disk with the UI state: the file name, the unsaved marker, and a save the user has just made can all change which input is valid. If there are unsaved changes, preserve a recoverable copy first; if one cannot be obtained safely, state the specific gap and do not overwrite with the old version on disk. Re-read after the UI state changes, and do not save the same file concurrently from the background and the UI. If the user has switched to a new scene, do not force the old project open again just to show results.
 
-纯肤色等局部材质修复，限定需要修改的材质及其共享使用者。可按风险对照几何、UV、变换、相关修改器、原图片、相机灯光与无关材质，证明本轮保持范围；这些比较不等于新增穿插、UV 展开或笔刷验收。若改了透明度、位移等影响可见轮廓的输入，还要复核求值表面或最终渲染，不能只看顶点未改。
+For local material fixes such as skin color only, limit the change to the materials that need it and to the users that share them. Depending on risk, you can compare geometry, UVs, transforms, relevant modifiers, source images, cameras, lights, and unrelated materials to prove that this round stayed in scope; these comparisons do not amount to new intersection, UV-unwrap, or brush validation. If you changed inputs that affect the visible silhouette, such as opacity or displacement, also re-check the evaluated surface or final render; unchanged vertices are not enough.
 
-UI 粘贴超时不等于未输入，先检查界面再决定重试或提交，避免执行两遍。
+A UI paste timeout does not mean nothing was entered. Check the interface before deciding to retry or submit, so it is not executed twice.
 
-切换控制台等编辑器前，核对指针所在区域和实际变化。打开新文件后重新查看提示符与输入缓冲；旧命令可能仍留在输入行，追加新命令会拼成错误表达式。确认干净输入行后再执行，不能因为超时或文件已载入就盲目重贴整段代码。
+Before switching editors such as the console, verify which area the pointer is in and what actually changed. After opening a new file, look at the prompt and input buffer again; an old command may still be on the input line, and appending a new one would form a broken expression. Execute only after confirming a clean input line; do not blindly re-paste a whole block of code because of a timeout or because the file has loaded.
 
-用户要求去掉脖子时，先判断它是否独立对象。独立对象可在新版本中删除并解除所有场景链接；融合网格需要局部切除与必要封口。先检查头壳是否已闭合，已有封闭头壳无需重新塑形。重开后验证实际不存在，不能只隐藏渲染。
+When the user asks to remove the neck, first determine whether it is a separate object. A separate object can be deleted in the new version and unlinked from every scene; a fused mesh needs a local cut and any necessary capping. Check first whether the head shell is already closed; a closed head shell does not need reshaping. After reopening, verify that the neck is really gone, not merely hidden from rendering.
 
-对需要保持的脸型或其他对象，在相同拓扑与顶点顺序下可比较坐标或哈希；拓扑改变时改用对应空间的轮廓/曲面比较。坐标一致仅证明坐标未改，若声明外观不变，还应按改动风险核对对象变换、修改器、材质和可见性。若去颈检查只覆盖其余网格与曲线坐标，就不能将其扩大解释为所有状态完全相同。
+For a face shape or other objects that must be preserved, compare coordinates or hashes when topology and vertex order are the same; when topology changes, compare silhouettes/surfaces in the corresponding space instead. Identical coordinates prove only that the coordinates did not change. To claim the appearance is unchanged, also verify object transforms, modifiers, materials, and visibility according to the risk of the change. If a neck-removal check covered only the coordinates of the remaining meshes and curves, do not stretch it into a claim that all state is identical.
 
-## 露色和穿插：从可见像素定位几何
+## Exposed color and intersections: locate geometry from visible pixels
 
-连续调整透明度或整体缩放仍不能消除缺口时，改用定位诊断：
+When repeated adjustments to opacity or overall scale still do not remove a gap, switch to locating the cause:
 
-1. 从出现问题的固定相机、画幅和像素建立射线。正交相机改变射线起点，透视相机改变方向；核对画面纵轴和相机坐标变换。
-2. 对候选对象取依赖图求值网格，在统一世界空间求交，按距离列出对象、面、位置和材质。近处透明发片不一定是最终可见表面，不能只看第一个几何命中。
-3. 检查命中处 UV 和 alpha。精确采样需要插值命中点 UV；面的平均 UV 只能辅助定位。检查帧边、贴图边界和求值后的厚度，区分 UV 越界、透明孔洞、头壳穿出及后发抢到前层。
-4. 修实际责任对象：例如仅加宽内层发根的局部覆盖。同步检查原视角和邻近视角，防止“侧面补缝”变成正面额前帽沿或锯齿边。
+1. Cast a ray from the fixed camera, frame, and pixel where the problem appears. With an orthographic camera the ray origin changes; with a perspective camera the direction changes. Verify the image's vertical axis and the camera coordinate transform.
+2. Take dependency-graph evaluated meshes for the candidate objects, intersect them in a single world space, and list object, face, position, and material by distance. A nearby transparent hair card is not necessarily the final visible surface, so do not look only at the first geometric hit.
+3. Check UV and alpha at the hit. Precise sampling requires interpolating the UV at the hit point; a face's average UV only helps with rough location. Check frame edges, texture borders, and evaluated thickness to distinguish out-of-range UVs, transparent holes, the head shell poking through, and back hair coming in front of the front layer.
+4. Fix the object actually responsible, for example by widening only the local coverage of the inner hair roots. Check the original and neighboring views together, so a "side gap fix" does not become a cap brim or jagged edge across the forehead in the front view.
 
-这类射线诊断定位遮挡，不是相似度或全局无自交证明。及时释放临时求值网格，诊断不保存回制作工程。
+This kind of ray diagnosis locates occlusion; it is not proof of likeness or of a globally self-intersection-free model. Release temporary evaluated meshes promptly, and do not save diagnostics back into the production project.
 
-环绕或镜像参数化生成的曲面出现中线直缝时，除 UV 和 alpha，还应核对参数在中线及周期接缝两侧的连续性；留意绝对值折返等操作是否让相邻边界分离。修正后用原缺陷位置及两侧的同位置射线与固定视角渲染复查覆盖。
+When a surface generated by wrap-around or mirrored parameterization shows a straight seam at the midline, check not only UV and alpha but also the continuity of the parameter on both sides of the midline and the periodic seam; watch for operations such as absolute-value folding that separate adjacent boundaries. After the fix, re-check coverage with rays at the original defect position and at matching positions on both sides, plus fixed-view renders.
 
-## 缩短迭代，同时保持证据对应
+## Shortening iterations while keeping evidence matched
 
-- 局部修正先渲染问题视角及可能受影响的邻近视角，方法稳定后再输出交付多视图。不要每改一个参数就重建整套图，也不要靠反复轮询日志代替看图。
-- 实质改动前保留对应的关键视图、参数或检查点；同名日志和输出会覆盖历史，报告应区分实际保留的证据和对话中的观察。
-- 构建异常中止后续渲染和验证；构建成功后再执行依赖它的检查。检查结果、比较拼图和最终文件应属于同一版本，不能混用旧图填补新轮次缺失。
-- 将高精度整套输出放在关键局部检查之后。正式输出前确定采用工程并记录版本/哈希；若发现下巴、发根或后发接口等关键造型问题，回到少量问题视图修复。保存新改动后，旧图仅作历史对照，更新受影响的检查和交付证据；不能反复启动整套渲染来代替处理已知缺陷。
-- 若最后仅保存了 UI 布局，更新文件哈希并做与变化相称的重开检查；无几何或材质变化时，不必因此重复全部渲染。
+- For a local fix, render the problem view and any neighboring views it may affect first, and output the delivery multi-views once the method is stable. Do not rebuild the whole image set for every parameter change, and do not substitute repeated log polling for looking at the images.
+- Before a substantive change, keep the corresponding key views, parameters, or checkpoints. Logs and outputs with the same name overwrite history, so reports should distinguish evidence actually kept from observations made in the conversation.
+- An aborted build stops subsequent rendering and verification; run checks that depend on a build only after it succeeds. Check results, comparison sheets, and the final file should belong to the same version; do not fill gaps in a new round with old images.
+- Run the full high-quality output after the key local checks. Before the final output, settle on the adopted project and record its version/hash. If you find a key shaping problem, for example at the chin, hair roots, or back-hair junction, go back to fixing it with a few problem views. Once new changes are saved, old images serve only as historical comparison, and the affected checks and delivery evidence must be updated. Do not keep launching full-set renders instead of dealing with known defects.
+- If only the UI layout was saved at the end, update the file hash and do a reopen check proportionate to the change; with no geometry or material changes there is no need to repeat all renders.
 
-### 及时反馈与中断恢复
+### Timely feedback and recovery from interruptions
 
-- 将一次试验控制在“明确差异 → 一次有依据的修改 → 少量关键视图 → 看图决定”的闭环内。持续工作时至少每分钟给出简短进展，说明已获得的证据及下一步，不把多个后台阶段串成长期无反馈的等待。
-- 渲染耗时、工具返回耗时和图像检查状态分别记录。用户问为何卡住时，先核对该任务日志与进程；渲染已退出就说明已退出，不能把后续延迟都归因于电脑性能，也不能凭猜测解释整段耗时。
-- 一次读取过多图片或日志导致截断时，缩小输出，逐张检查尚未看到的图片。已有成功输出不必重渲染；尚未看到的图不能记录为已目视验收。
-- 中断后检查原进程句柄、日志和产物，再决定继续观察或修复；观察超时不等于进程终止。多个 Blender 任务并行存在时，用具体命令、输入输出路径识别当前任务，不凭进程名停止其他任务。
-- `open_mainfile` 后重新按已保存的名称取得对象、场景和材质；打开前持有的 Blender RNA 引用已经失效，不能再从旧对象读取名称来做检查。文件已打开时，屏幕上下文可能仍在重建；若随后读取 `context.screen.areas` 失败，先在下一次只读查询确认文件与界面，不盲目重开。
-- 除非已验证执行会话会保留变量，否则每次 MCP 代码调用显式准备所需导入、路径和对象。上一次代码运行成功不保证下一次仍有同名 Python 变量。
+- Keep each experiment within the loop "clear difference → one well-founded change → a few key views → look and decide". During sustained work, give a brief progress update at least every minute, stating the evidence obtained and the next step; do not chain several background stages into one long wait without feedback.
+- Record render time, tool return time, and image-check status separately. When the user asks why things are stuck, check that task's log and process first. If the render has exited, say so; do not attribute all later delay to computer performance, and do not explain the whole duration by guesswork.
+- If reading too many images or logs at once causes truncation, reduce the output and check the images not yet seen one at a time. Successful outputs do not need re-rendering, and images not yet seen must not be recorded as visually accepted.
+- After an interruption, check the original process handle, logs, and outputs before deciding whether to keep watching or repair; an observation timeout does not mean the process ended. When several Blender tasks run in parallel, identify the current one by its specific command and input/output paths, and do not stop other tasks based on process name.
+- After `open_mainfile`, fetch objects, scenes, and materials again by their saved names; Blender RNA references held before opening are invalid, so do not read names from old objects for checks. When the file is already open, the screen context may still be rebuilding; if reading `context.screen.areas` then fails, confirm the file and interface in the next read-only query rather than blindly reopening.
+- Unless you have verified that the execution session keeps variables, explicitly prepare the needed imports, paths, and objects in every MCP code call. One successful run does not guarantee that Python variables of the same name still exist in the next.
 
-## UI 恢复副本与展示状态
+## UI recovery copies and presentation state
 
-需要展示新工程而旧 UI 有未保存修改时，可以先用 Blender 的保存副本功能（如 `save_as_mainfile(copy=True)`）写入不冲突的新路径，确认副本有效且原文件路径未被替换，再打开新版本。打开前重新核对 UI，用户若已切换场景，不强行跳回。
+When a new project needs to be shown but the old UI has unsaved changes, first use Blender's save-a-copy function (such as `save_as_mainfile(copy=True)`) to write to a new, non-conflicting path. Confirm that the copy is valid and that the original file path has not been replaced, then open the new version. Check the UI again before opening; if the user has already switched scenes, do not force it back.
 
-展示时根据当前任务使用场景灯光/世界设置，避免材质预览的默认灯光造成与交付渲染不同的肤色；辅助线可关闭以便观察。UI 干净、文件能打开和渲染质量是不同检查。
+For presentation, use the scene lights/world settings that fit the current task, so Material Preview's default lighting does not produce skin colors that differ from the delivery render; overlays can be turned off for easier viewing. A clean UI, a file that opens, and render quality are separate checks.
 
-### 实时视口黑图或异常退出
+### Black live viewport or abnormal exit
 
-- 分开记录后台渲染、GUI 文件重开、实时视口和抓图工具的状态。黑图可能发生在不同环节，不能仅凭截图或 MCP 断连断言模型损坏、某个毛发节点或 GPU 后端导致崩溃。
-- 核对当前文件、模式、具体进程及日志，再决定一次有依据的恢复；相同黑图重复出现且没有新证据时停止反复切换和抓取，优先使用该保存版本已完成的渲染。GUI 确认退出后再重开；仍运行或存在未保存修改时，先按上节保留用户状态。
-- 恢复时可使用最近可用的预览模式，确认文件路径、未保存状态与资源可用性。报告区分“已恢复打开”和“实时预览稳定性已通过”，没有证据就保留故障原因未知；临时查看设置无需覆盖正式工程。
+- Record the state of background rendering, GUI file reopening, the live viewport, and the screenshot tool separately. A black image can arise at different points; do not conclude from a screenshot or an MCP disconnect alone that the model is corrupt or that a particular hair node or GPU backend caused a crash.
+- Check the current file, mode, specific process, and logs before deciding on one well-founded recovery attempt. If the same black image recurs with no new evidence, stop switching and capturing repeatedly and prefer the renders already completed for that saved version. Reopen the GUI only after confirming it has exited; if it is still running or has unsaved changes, preserve the user's state first as described in the previous section.
+- For recovery you can use the most recently working preview mode; confirm the file path, unsaved state, and asset availability. In reports, distinguish "reopened successfully" from "live preview stability passed", and leave the cause of the failure as unknown when there is no evidence. Temporary viewing settings do not need to overwrite the production project.

@@ -1,13 +1,13 @@
 ---
 name: social_publishing_slot_count_amendment
-description: Corrects the social publishing skill so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified instead of assumed from scheduling.
+description: Check slot counts whenever you schedule, replace or verify a social post, so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified instead of assumed from scheduling.
 ---
 
 # Scheduled Slot Count Check
 
 ## Count the slot, not just the post
 
-- Apply this correction whenever you schedule, replace, or verify a scheduled social post.
+- Apply this skill whenever you schedule, replace, or verify a scheduled social post.
 
 - List every post already scheduled for the target account and time before you create a new or replacement post, and keep each post id you find.
 
@@ -47,7 +47,7 @@ description: Corrects the social publishing skill so scheduling verifies exactly
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 

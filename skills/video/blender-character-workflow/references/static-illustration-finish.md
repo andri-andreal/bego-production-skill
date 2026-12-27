@@ -1,122 +1,122 @@
-# 静态插画质感与遮挡诊断
+# Static illustration finish and occlusion diagnosis
 
-适用于用户强调“按原图质感复刻”、柔光与腮红，或选择带局部原画纹理的静态头像。它是制作选项，不是所有角色都必须采用的管线。需要换光、动画或实时导出时，先确认烘焙光影和透明发片是否适合用途。
+Applies when the user stresses "recreate it with the look of the source image", soft light, and blush, or chooses a static head with local textures from the original art. It is a production option, not a pipeline every character must use. When relighting, animation, or real-time export is needed, first confirm that baked light and shadow and transparent hair cards suit the intended use.
 
-## 1. 先分清差距来自哪里
+## 1. First determine where the gap comes from
 
-将反馈落到原图中的具体关系，而不是笼统地“增加细节”：
+Tie feedback to specific relationships in the source image instead of a vague "add detail":
 
-- 形体：主发束方向、发旋位置、尖端长短、前后体积、眉形和耳廓。
-- 材质：发色层次、亮暗块边缘、虹膜组织、腮红范围和过渡。
-- 遮挡：眉线是否被刘海覆盖，耳朵露出多少，内层是否穿出外层。
+- Form: main strand direction, hair whorl position, tip length, front-to-back volume, brow shape, and ear outline.
+- Material: hair color layers, edges of light and dark areas, iris structure, blush extent and transition.
+- Occlusion: whether the bangs cover the brow line, how much of the ears shows, whether the inner layer pokes through the outer one.
 
-先在同一取景下列出主要偏差并选择对应方法。等宽发片加纵向噪声、统一环形高光，通常不能替代原图中的发束组织。颜色和识别元素接近时，仍可能只是草模；用户继续指出缺失项说明验收应继续，不能将此前完成描述当成约束。
+List the main deviations under the same framing first, then choose the matching method. Equal-width hair cards with longitudinal noise and a uniform ring highlight usually cannot replace the strand organization in the source image. Even when colors and identifying elements are close, the result may still be only a rough model; if the user keeps pointing out missing items, validation should continue, and an earlier description of the work as complete must not be treated as a constraint.
 
-## 2. 选择材质表示
+## 2. Choosing a material representation
 
-| 需要的结果 | 可用方法 | 必须说明或检查的边界 |
+| Desired result | Available method | Limits to state or check |
 |---|---|---|
-| 可随灯光变化的风格化角色 | 可编辑程序材质、绘制的基础色与几何细节 | 检查实际灯光响应；不要把新增虹膜或高光设计说成原图恢复 |
-| 单图风格的静态展示 | 分束描线建曲面，再给各局部固定 UV，保留原画颜色细节 | 原图已有光影会随材质保留，正面相似不能证明侧后结构正确 |
-| 原图没有的后发/侧发 | 人工补全几何，使用确认属于头发的局部纹理或另行补绘 | 记录推断区域；重复取样会暴露重复高光与分束，须看背面 |
+| Stylized character that responds to lighting | Editable procedural materials, painted base color, and geometric detail | Check the actual lighting response; do not describe newly designed irises or highlights as recovered from the source image |
+| Static presentation in the style of a single image | Trace strands to build surfaces, then give each part fixed UVs, preserving the original art's color detail | Light and shadow already in the source stay in the material; a front likeness cannot prove that side and back structure is correct |
+| Back/side hair absent from the source image | Complete the geometry manually, using local textures confirmed to be hair or separate fill-in painting | Record inferred areas; repeated sampling exposes repeated highlights and strand divisions, so look at the back |
 
-可以混用，例如皮肤保留柔和灯光与程序腮红，头发和虹膜使用局部原画 UV。使用生成能力补绘纹理时另读图像生成技能并保留来源；不需要生成新图时直接使用已有参考，不增加不必要的依赖。
+These can be mixed, for example skin with soft lighting and procedural blush, and hair and irises with local UVs from the original art. When using generation to fill in textures, also read the image generation skill and keep provenance; when no new image is needed, use the existing references directly and do not add unnecessary dependencies.
 
-## 3. 局部 UV 的制作与排错
+## 3. Making and debugging local UVs
 
-沿原图主束描左右边界，建立连续、有纵深的曲面，再按静态需求选择厚度、细分或发片。描线与人工深度不属于自动三维重建。细束和尖端的分离应由轮廓及必要几何承担，不能只有一块宽面承载整张发型。
+Trace the left and right boundaries of the main strands in the source image and build continuous surfaces with depth, then choose thickness, subdivision, or hair cards according to static needs. Tracing plus manual depth is not automatic 3D reconstruction. Separation of fine strands and tips should be carried by silhouettes and necessary geometry; one wide surface must not carry the entire hairstyle.
 
-描左右边界后，先确定同一截面上的对应点。齐刘海等以高度定义轮廓的区域，可按共同高度采样相邻边界；分别按两条曲线的归一化弧长配对，可能将不同高度连成一排，制造矩形露肤缺口或斜切边。保留参考所需的末端细缝，在不透明中性材质及正面、斜侧面下核对真实覆盖。
+After tracing the left and right boundaries, first determine which points correspond on the same cross-section. For areas whose silhouette is defined by height, such as straight-cut bangs, sample adjacent boundaries at common heights; pairing them by each curve's own normalized arc length can join different heights into one row and create rectangular skin gaps or slanted cut edges. Keep the fine gaps at the ends that the reference requires, and verify real coverage with an opaque neutral material and from the front and three-quarter views.
 
-将 UV 固定到对应发束，转动相机时纹理应随表面运动。临时相机投影可帮助建立 UV，但不要让材质持续依赖当前观看方向，也不要把整张头像平面作为模型渲染。
+Fix the UVs to their corresponding strands, so the texture moves with the surface when the camera rotates. A temporary camera projection can help build UVs, but do not let the material keep depending on the current viewing direction, and do not render the whole portrait plane as if it were the model.
 
-检查每块表面实际取样的区域：
+Check the region each surface actually samples:
 
-- 顶点 UV 落在发色内，并不保证面内取样安全。离散地把各点移到附近深色像素，面内插值仍可能穿过脸、眼睛或白底；检查整个 UV 面及插值路径。必要时建立沿发流连续的安全取样区域，并核对细分后的表面。收窄取样域会压缩或简化原画细节，应同时检查发丝比例并说明取舍。
-- 后发不能盲目使用固定矩形；同一列像素在头顶可能是白底，在下方才是头发。
-- 用 alpha 清除白底或浅色越界时，阈值只适用于已检查的参考。白发、浅金发和强高光可能被误删；需要时使用专门遮罩或修 UV/轮廓，不能推广某个 RGB 通道阈值。
-- 单图局部 UV 的暗发案例中，正面肤色或白底取样只用于对应前向区域的透明遮罩或修剪，不能据此裁删环绕曲面的侧后面。颜色混合也要排除这些无效源像素；仅改最终 alpha 仍可能把白底混成灰色拖痕。遮罩需按实际取样区检查，不复制该案例的颜色通道阈值。
-- alpha 能修纹理背景，不能修头壳穿插、后发穿到前层、或曲面之间的真实缝隙。多个透明层还要检查侧面、遮挡次序和当前渲染器的透明行为。
-- 曲面边缘若直接穿过一个画在纹理上的主发束，会出现平头、重影或断线。调整分束边界、几何和 UV 的对应，不能仅用高光遮住。
-- 眼睛与耳部也只能取各自局部区域。眼线、眉线若同时存在于纹理与新几何中，检查重复；插画中“透过头发可见的眉线”是风格折中，不是附着正确的证据。
+- Vertex UVs that land in the hair color do not guarantee safe sampling inside the face. If points are individually moved to nearby dark pixels, interpolation inside the face may still cross the face, eyes, or white background; check the whole UV face and the interpolation path. Where necessary, build a safe sampling region that is continuous along the hair flow, and verify the subdivided surface. Narrowing the sampling region compresses or simplifies detail from the original art, so also check strand proportions and explain the trade-off.
+- Back hair cannot blindly use a fixed rectangle; the same pixel column may be white background at the top of the head and hair only further down.
+- When alpha is used to remove white background or light-colored overflow, the threshold applies only to the reference that was checked. White hair, light blond hair, and strong highlights may be removed by mistake; where needed, use a dedicated mask or fix the UVs/silhouette, and do not generalize a particular RGB channel threshold.
+- In the dark-hair case with local UVs from a single image, front sampling of skin color or white background was used only for the transparency mask or trimming of the corresponding front-facing area; it must not be used to cut away the sides and back of a wrap-around surface. Color mixing must also exclude these invalid source pixels; changing only the final alpha can still blend the white background into gray streaks. Check masks against the actual sampling region, and do not copy that case's color channel threshold.
+- Alpha can fix a texture's background. It cannot fix the head shell poking through, back hair passing in front of the front layer, or real gaps between surfaces. With several transparent layers, also check the side view, occlusion order, and the current renderer's transparency behavior.
+- If a surface edge cuts straight through a main strand painted in the texture, blunt ends, doubled images, or broken lines appear. Adjust how strand boundaries, geometry, and UVs correspond; do not merely cover it with a highlight.
+- Eyes and ears may likewise sample only their own local regions. If eyeliner or brow lines exist in both the texture and new geometry, check for duplication. "Brow lines visible through the hair" in an illustration is a stylistic compromise, not evidence of correct attachment.
 
-### 图片纹理的 UV 验收
+### UV validation of image textures
 
-- 用户要求所有贴图使用 UV 时，盘点正式材质实际使用的图片及其指定 UV，检查坐标连线和图片是否参与最终输出。打包参考图、备用粗糙度图和生效纹理分开记录；文件存在不证明材质正在使用。
-- 检查 UV 层、面角数值、零面积 UV 三角形，以及约定的图集或 UDIM 范围。闭合管状部件的端盖容易被映射成点或线；定位责任面后局部展开，保留已有绘色 UV。确需改变绘色布局时，先规划颜色转存并验证，避免全选重展造成贴图错位。
-- 数值有效之后，还要查看实际 UV 面布局和带方向标记的棋盘，检查发根、细梢、弯折和顶冠极点的压缩、方向与接缝。零越界、零退化不等于无拉伸；屏幕方格形状还受曲面朝向和透视影响，应结合曲面到 UV 的对应判断。
-- 共享条带纹理可有意叠岛，但要说明修改一张图会影响哪些发束；它不等于每束独占的绘制图集。纯色无图片的曲线另列，不能把“全部图片使用 UV”写成“每根发丝都可用 UV 独立绘制”。
-- 报告实际检查层级：基础网格或求值结果、棋盘、精确叠岛检查、实际笔刷测试。需要验证笔刷体验时，在诊断图片副本上试画后恢复；未执行的项目不写成通过。
+- When the user requires all textures to use UVs, take stock of the images the final materials actually use and the UVs assigned to them, and check the coordinate links and whether each image contributes to the final output. Record packed reference images, spare roughness maps, and active textures separately; a file that exists does not prove that a material is using it.
+- Check UV layers, face-corner values, zero-area UV triangles, and the agreed atlas or UDIM range. The end caps of closed tubular parts are easily mapped to a point or line; locate the responsible faces and unwrap them locally, keeping the existing painted UVs. If the paint layout really must change, plan and verify the color transfer first, and avoid a select-all re-unwrap that misaligns the textures.
+- Once the values are valid, also look at the actual UV face layout and a checker with direction markers, checking compression, direction, and seams at hair roots, fine tips, bends, and the crown pole. Zero out-of-range and zero degenerate faces does not mean no stretching; the shape of squares on screen is also affected by surface orientation and perspective, so judge it together with the surface-to-UV correspondence.
+- Shared strip textures may overlap islands on purpose, but explain which strands are affected by editing one image; this is not the same as a painting atlas where each strand has its own area. List solid-color curves without images separately, and do not write "all images use UVs" as "every strand can be painted independently through UVs".
+- Report the level actually checked: base mesh or evaluated result, checker, exact island-overlap check, actual brush test. When brush behavior needs verification, test-paint on a copy of the diagnostic image and then restore it; do not write items that were not run as passed.
 
-## 4. 前后层、发根与头壳
+## 4. Front and back layers, hair roots, and head shell
 
-先检查表面间距，再调材质：
+Check surface clearance first, then adjust materials:
 
-| 症状 | 常见候选原因 | 对应处理 |
+| Symptom | Common candidate causes | Corresponding treatment |
 |---|---|---|
-| 正面突然出现不同色块 | 后发越过前发；原图取样越界 | 隔离前后层，检查实际深度和 UV，修责任对象 |
-| 细密拉链纹或闪烁 | 相邻曲面近乎共面、深度冲突 | 调整实际层间距与各束弧度，不靠材质噪声掩盖 |
-| 侧额小块露皮 | 内层未覆盖头壳，或 alpha 删除了应保留的像素 | 去纹理/隔离检查，必要时按相机射线定位命中对象 |
-| 补缝后额前出现帽沿、直边或齿状边 | 内层过大，结束位置压到应露肤的区域 | 仅修局部覆盖与发际线，不整圈放大或下移 |
-| 侧面发束突然折弯 | 分段深度函数位置或斜率不连续 | 平滑体积过渡，同步检查附属细线、厚度和相邻层 |
+| A different color patch suddenly appears in the front view | Back hair crosses in front of front hair; source-image sampling out of range | Isolate front and back layers, check actual depth and UVs, fix the responsible object |
+| Fine zipper pattern or flickering | Adjacent surfaces nearly coplanar, depth conflict | Adjust actual layer clearance and each strand's curvature; do not cover it with material noise |
+| Small patch of exposed skin at the side of the forehead | Inner layer does not cover the head shell, or alpha removed pixels that should be kept | Untextured/isolated check; where necessary, locate the hit object with a camera ray |
+| Cap brim, straight edge, or toothed edge on the forehead after closing a gap | Inner layer too large, ending over an area that should show skin | Fix only local coverage and the hairline; do not enlarge or lower the whole ring |
+| Side strand bends abruptly | Position or slope of the piecewise depth function is discontinuous | Smooth the volume transition, and check attached fine lines, thickness, and adjacent layers together |
 
-射线定位方法见 [执行可靠性](blender-reliability.md#露色和穿插从可见像素定位几何)。扩大内层之前检查头壳、发根和前束的求值表面；发根中心线在外侧不代表整个截面都在外侧。
+For the ray-location method, see [execution reliability](blender-reliability.md#exposed-color-and-intersections-locate-geometry-from-visible-pixels). Before enlarging the inner layer, check the evaluated surfaces of the head shell, hair roots, and front strands; a root centerline on the outside does not mean the whole cross-section is outside.
 
-参数化头顶出现中央破洞、重复发缝或星形拉伸时，分别检查极点拓扑、相交根部和 UV。环形曲面闭合顶端时，可整理为共享极点的连续顶冠，避免多组根部各自收拢成重叠的退化顶环；保留仍承担遮挡的内层。顶冠与下方发束使用同一固定坐标基准衔接发流，取样域须排除额头和背景。顶视彩色图验证发流，中性材质的顶视、斜俯和侧面验证闭合及接口。齐切根边若浮在顶冠外，会形成帽沿；可在局部连接带调整真实层间距和曲率，让上下边缘分别藏入邻层，再检查穿插与轮廓。中央错误消失不等于所有接口均已无缝。
+When a parametric crown shows a central hole, repeated partings, or star-shaped stretching, check pole topology, intersecting roots, and UVs separately. When a ring-shaped surface is closed at the top, it can be reorganized into a continuous crown with a shared pole, so that several groups of roots do not each converge into overlapping degenerate top rings; keep inner layers that still provide occlusion. The crown and the strands below should use the same fixed coordinate basis to join the hair flow, and the sampling region must exclude the forehead and background. A colored top view verifies hair flow; top, oblique overhead, and side views in a neutral material verify closure and junctions. If a straight-cut root edge floats outside the crown, it forms a cap brim; you can adjust real layer clearance and curvature in a local connecting band so its upper and lower edges tuck into the neighboring layers, then check intersections and silhouette. The central error disappearing does not mean every junction is seamless.
 
-## 5. 柔光、腮红与小五官
+## 5. Soft light, blush, and small features
 
-皮肤的柔和明暗、基础色和腮红应可独立调整。将红晕绑定到最终表面坐标或 UV，用连续渐变控制范围，近景和斜侧面都应保持贴合。淡纹理、鼻尖和唇部小高光按参考添加；薄的表面标记不应变成侧面凸刺。
+The skin's soft shading, base color, and blush should be independently adjustable. Tie the blush to final surface coordinates or UVs and control its extent with a continuous gradient; it should stay seated in both close-ups and three-quarter views. Add faint texture and small highlights on the nose tip and lips according to the reference; thin surface marks should not become spikes from the side.
 
-混用自发光风格化着色、实体着色和灯光时，先固定色彩管理、曝光和世界照明，以少量实体贡献试渲染。过曝会冲淡腮红与高光，先找过亮来源，不要继续加深红色补偿。灯光功率、混合比例和肤色参数取决于模型尺度与场景，不复制某次成功数值。
+When mixing emissive stylized shading, solid shading, and lights, fix color management, exposure, and world lighting first, then test-render with a small amount of solid-shading contribution. Overexposure washes out blush and highlights; find the source that is too bright first, and do not keep deepening the red to compensate. Light power, mix ratios, and skin color parameters depend on model scale and scene; do not copy values from one successful run.
 
-眉毛按原图建立弧度与粗细变化，并检查眉尾与刘海的关系。耳部按可见程度制作耳根、外缘、凹入耳窝、耳垂及必要内耳脊；贴图中的暗色不等于真实凹陷。需要灰模和斜侧面来确认附着与体积。
+Build the arc and thickness variation of the eyebrows from the source image, and check how the outer ends relate to the bangs. For the ears, build the root, outer rim, recessed concha, earlobe, and necessary inner ridges according to how visible they are; dark color in a texture is not an actual recess. Grey models and three-quarter views are needed to confirm attachment and volume.
 
-### 肤色灰白：先区分亮度与颜色
+### Grayish or pale skin: separate brightness from color first
 
-- “惨白”也可能是缺少暖色和饱和度，不能直接归因为过曝或自发光。先核对皮肤生效节点、图片色彩空间、显示变换及预览环境，再固定相机、灯光、世界和曝光，一次只改变一类因素。材质存在自发光时，可先对比减弱其贡献的版本；若改善很小，再单独检查皮肤颜色。不要一开始同时改全场曝光、灯光和所有材质，使诊断失去依据。
-- 原贴图和 UV 已对齐、目标只是调整肤色时，可在图片颜色之后、皮肤着色输入之前加入命名清楚的乘色或饱和度控制，保留原腮红与局部颜色分布。材质若同时使用基础色与发光颜色，核对两路输入，避免新旧肤色混用。不必为此重新展开 UV 或覆盖原图；节点颜色的计算空间须与预期一致，具体 RGB、饱和度和自发光数值留在项目参数中。
-- 盘点头部、眼睑及复制出的唇部材质。共享皮肤统一调整，独立唇部在保留原有局部粉色的基础上协调；耳部可见时再检查衔接，不将同一乘色机械套到虹膜、眼白、眼镜和头发。
-- 先比较正面与斜侧近景中的面颊、鼻部和唇周，再输出与改动相称的侧面或细节图。检查是否由灰白变成过红、偏橙或阴影发脏，是否出现眼睑色块；保留原图所需的明亮肤色。截图中被头发遮住的区域不记为已目视检查，少量颜色图也不能替代脸型或动画验收。
+- "Deathly pale" may also come from a lack of warmth and saturation, so do not attribute it directly to overexposure or emission. First verify the active skin nodes, image color spaces, display transform, and preview environment, then fix the camera, lights, world, and exposure and change only one type of factor at a time. If the material has emission, first compare a version with its contribution reduced; if the improvement is small, check skin color on its own. Do not change overall exposure, lights, and all materials at once at the start, which leaves the diagnosis without a basis.
+- When the original texture and UVs are already aligned and the goal is only to adjust skin color, add a clearly named multiply or saturation control after the image color and before the skin shader input, preserving the original blush and local color distribution. If the material uses both base color and emission color, verify both inputs so that old and new skin colors are not mixed. There is no need to re-unwrap UVs or overwrite the source image for this. The color space of the node calculation must match expectations, and specific RGB, saturation, and emission values stay in the project parameters.
+- Take stock of the materials on the head, eyelids, and duplicated lip parts. Adjust shared skin together; harmonize separate lips while keeping their original local pink. Check the junction with the ears only when they are visible, and do not mechanically apply the same multiply color to irises, eye whites, glasses, and hair.
+- Compare the cheeks, nose, and lip area in front and three-quarter close-ups first, then output side or detail images proportionate to the change. Check whether gray has turned into too red, too orange, or muddy shadows, and whether color patches appear on the eyelids; keep the bright skin tone the source image needs. Do not record areas hidden by hair in a screenshot as visually checked, and do not let a few color images stand in for face-shape or animation validation.
 
-### 眼神精修：眼面、虹膜与镜片
+### Refining the eyes: eye surface, iris, and lenses
 
-- 先对照眼形、虹膜中心、上下睑遮挡和眼白比例，再调颜色与高光。曲面深度用斜侧近景确认，眼神不能仅靠放大虹膜或增强自发光修正。
-- 原图局部虹膜 UV 数值有效，仍可能采到邻近皮肤、眼睑或睫毛，形成下缘浅斑和不规则边界。查看眼面实际覆盖的完整取样域，左右眼分别配准；收紧 UV 时保留瞳孔位置与图案比例，并在真实材质近景复核。不能用零越界报告代替这一步。
-- 戴眼镜时保留同相机、同灯光的有镜片/无镜片对照。问题在两组中都存在，就继续定位虹膜取样或眼面材质，不反复调整镜片和全场亮度。确认来源后再调该层的颜色、发光贡献或光学响应。
-- 原图绘制高光可用于静态风格，但应记录其随纹理固定的性质；需要转眼或换光时另行验证高光与视线，不能从静态凸眼面推断可动画性。
+- Compare eye shape, iris center, upper and lower lid occlusion, and eye-white proportion first, then adjust color and highlights. Confirm surface depth with a three-quarter close-up; the look of the eyes cannot be fixed just by enlarging the iris or boosting emission.
+- Even with valid values, local iris UVs from the source image may still sample neighboring skin, eyelids, or lashes, producing light patches along the lower edge and an irregular boundary. Look at the entire sampling region the eye surface actually covers, and align the left and right eyes separately. When tightening the UVs, preserve pupil position and pattern proportions, and re-check in a close-up with the real material. A report of zero out-of-range UVs cannot replace this step.
+- When the character wears glasses, keep a with-lens/without-lens comparison using the same camera and lighting. If the problem exists in both, continue by examining iris sampling or the eye-surface material, and do not keep adjusting the lenses and overall brightness. Once the source is confirmed, adjust that layer's color, emission contribution, or optical response.
+- Highlights painted in the source image can be used for a static style, but record that they are fixed to the texture; when eye rotation or relighting is needed, verify highlights and gaze separately, and do not infer animation readiness from a static convex eye surface.
 
-## 6. 交付前分开看三种结果
+## 6. Look at three results separately before delivery
 
-- 彩色固定相机对照：判断发流、材质、眉眼、耳部与腮红是否更接近主参考。
-- 隐藏头发的脸部灰模：判断眉耳、眼面与脸部体积。全材质覆盖会移除画入纹理的眼线等细节，说明检查目的。
-- 头发中性材质：去掉原画色彩与烘焙明暗；发片可保留 alpha 查看实际可见边界，必要时再关闭 alpha 检查底层网格，明确两者区别。
+- Color fixed-camera comparison: judge whether hair flow, materials, brows and eyes, ears, and blush are closer to the primary reference.
+- Face grey model with hair hidden: judge the volume of brows, ears, eye surfaces, and face. A full material override removes details painted into textures, such as eyeliner, so state the purpose of the check.
+- Hair in a neutral material: remove the original art's color and baked shading. Hair cards may keep alpha to show the actual visible edges; where necessary, turn alpha off as well to check the underlying mesh, and make the difference between the two clear.
 
-最后重开并验证资源与改动范围。报告分别说明哪些改善来自几何、哪些来自原画纹理、哪些侧后区域是推断。没有侧面参考时，不给侧面编造相似度指标；灰模、有限坐标或文件哈希都不能替代外形判断。
+Finally, reopen the file and verify assets and the scope of changes. In the report, state separately which improvements come from geometry, which come from original-art textures, and which side and back areas are inferred. Without a side reference, do not invent likeness metrics for the side; grey models, finite coordinates, and file hashes cannot replace a judgment of appearance.
 
-## 7. 发质修正闭环
+## 7. Hair finish correction loop
 
-每轮将原图与当前固定相机渲染对照，选出影响最大的具体差异，写明候选原因、验证方法和应保留的特征。保留可用基线；试验另存，实际看图后决定采用或否定。后续修正从已采用基线开始，不能默认编号最新就是最佳版本。标清“尚未试验”，避免把准备实施的方法写成成功经验。
+In each round, compare the source image with the current fixed-camera render, pick the specific difference with the greatest impact, and write down candidate causes, the verification method, and the features to preserve. Keep a usable baseline; save experiments separately, and decide to adopt or reject them after actually looking at the images. Later fixes start from the adopted baseline; do not assume the highest version number is the best version. Clearly mark "not yet tried", so that a planned method is not written up as proven experience.
 
-### 接缝、重影与取样边界
+### Seams, doubled images, and sampling boundaries
 
-- 先给疑似相邻部件临时分配不同纯色，并保留原来的透明遮罩，定位可见直边归属；必要时再关闭遮罩或使用射线。直边可能来自前发片的侧边，而不是看起来贴近它的侧发根部。诊断场景不覆盖制作工程。
-- 多张独立生成的前、侧、背纹理可能画了不同的主束。颜色交叉混合会出现双线、高光重影；改成硬切又会产生色块。优先统一曲面边界、发束设计与固定 UV，可用统一图集承载连续区域；图集本身不保证接缝消失。不要让材质随观察方向切换发流来掩盖不一致。
-- 透明度渐变只能弱化边缘。两层各自有描线时，渐变区仍会混合两套发流；结构边界仍切断主束时，应调整边界和对应纹理。检查正面轮廓与斜侧面，不能仅凭直边变淡就认定修复。
-- 核查图片通道及实际像素：画入 RGB 的棋盘格不是 alpha。降低背景剔除阈值可能把棋盘格或白底显露为脸上的白斑；同时留意浅紫高光和白毛被误删。阈值只适用于已检查的取样区域。
-- 编辑或生成 UV 图集后，逐块检查轮廓、面部空洞、边缘留白与原 UV 是否仍对齐。生成结果可能改变刘海外形，即使风格相近，也会出现白边、黑边或越界取样。只采用配准合格的区域，其余保留原纹理或重新配准。
+- First give suspected adjacent parts temporary, distinct solid colors while keeping the original transparency masks, to find out which part a visible straight edge belongs to; where necessary, turn off the masks or use rays. A straight edge may come from the side of a front hair card rather than from the side hair root that appears next to it. Do not let the diagnostic scene overwrite the production project.
+- Separately generated front, side, and back textures may depict different main strands. Cross-blending their colors produces double lines and doubled highlights, while switching to a hard cut produces color patches. Prefer unifying surface boundaries, strand design, and fixed UVs; a single atlas can carry continuous areas, but an atlas does not in itself guarantee that seams disappear. Do not hide inconsistencies by making the material switch hair flow with the viewing direction.
+- An opacity gradient only softens edges. When both layers have their own line work, the gradient area still mixes two hair flows; if a structural boundary still cuts through a main strand, adjust the boundary and the corresponding texture. Check the front silhouette and three-quarter view, and do not conclude it is fixed just because the straight edge has become fainter.
+- Verify image channels and actual pixels: a checkerboard painted into RGB is not alpha. Lowering the background-removal threshold may expose the checkerboard or white background as white spots on the face; also watch for light purple highlights and white fur being removed by mistake. A threshold applies only to the sampling region that was checked.
+- After editing or generating a UV atlas, check it piece by piece: silhouette, the opening for the face, edge margins, and whether it is still aligned with the original UVs. Generated results may change the shape of the bangs, so even when the style is similar, white edges, black edges, or out-of-range sampling can appear. Adopt only areas that align acceptably, and keep the original texture or realign for the rest.
 
-### 发束与局部毛流
+### Strands and local fur flow
 
-- 长发沿束长方向建立 UV，检查宽度、截面和纹理方向。纵向细线能增加表面细节，却不能修复等宽帘状主束、重复尾钩和不合理空隙；不要用更密线条替代主束组织。
-- 内层大缝优先检查束中心线与相邻层关系。若意图只是收拢束群，避免直接缩放全部顶点而把束截面压成细绳。尾部修形分别控制中心线曲率与截面收尖，保留宽度和长短层次；统一拉直所有尾部可能变成一排尖刺。附属描边和高光随同变形。
-- 耳毛和长发的毛流不同。少量三角面上直接复用纵向长发 UV，可能产生斜条与硬折纸感；隐藏杂线也不能补足毛簇体积。对照耳廓、耳窝、白毛覆盖和方向，决定是否需要局部纹理与曲面重建。局部原画 UV 仍需检查侧向厚度，不能只凭正面贴图验收。
+- Build long-hair UVs along the strand length, and check width, cross-section, and texture direction. Longitudinal fine lines add surface detail but cannot fix equal-width, curtain-like main strands, repeated hooked ends, or unreasonable gaps; do not use denser lines in place of main strand organization.
+- For large gaps in the inner layer, check the relationship between strand centerlines and adjacent layers first. If the intent is only to draw a group of strands together, avoid scaling all vertices directly, which squeezes the strand cross-sections into thin ropes. When shaping the ends, control centerline curvature and cross-section taper separately, and preserve width and long and short layers; straightening all ends uniformly may turn them into a row of spikes. Attached outlines and highlights deform along with them.
+- Ear fur and long hair flow differently. Reusing longitudinal long-hair UVs directly on a few triangles may produce slanted stripes and a stiff folded-paper look, and hiding stray lines does not supply the missing tuft volume. Compare the ear outline, concha, white-fur coverage, and direction to decide whether a local texture and surface rebuild are needed. Local UVs from the original art still need a side-thickness check and cannot be accepted from the front texture alone.
 
-### 细丝发质与冠部长发衔接
+### Fine-strand finish and the crown-to-long-hair transition
 
-- 将“丝滑、有层次”落实到主束轮廓与留白、根部和支撑面的过渡、细丝方向与间距、最后的受光表现。先用少量连续长弧线检查曲率、宽度和收尖，再铺伴随细丝。高样条数、平滑着色和没有凹凸/置换节点，都不能证明轮廓光顺或发质自然。
-- 参数化生成后脑发流时，让支撑面与细丝共用从分缝、冠部到长发的连续走向；侧发适配新外层体积时同步移动伴随细丝，发梢长度变化也应对应，避免支撑面从缝中突出。局部尾部变化保留已稳定的根部及轮廓。
-- 顶冠细丝与垂落长发分段生成时，检查交接处的切线、覆盖、实际间距和根部截面。均匀经线可能形成环带，统一扇形可能挤出密集尖根；匹配两组细丝总数不等于匹配单位表面积密度。边界控制点相接也不代表可见发丝已覆盖接缝，需结合半径、插值走向及相邻导向线检查，必要时平滑跨入邻接发流并渐细，不能简单堆粗线补缝。
-- 帽壳感、横向明暗线或大片灰亮出现时，用同相机和照明分别查看支撑面、原生细丝及内层，再针对候选层做隐藏对照。先定位是底层显边、细丝覆盖不足还是反射贡献；透明度试验没有可见改善就退回基线，不叠加更多渐隐节点。顶、背、斜侧及根部近景应在完整交付批次前检查。
-- 补细丝只解决其实际覆盖到的区域。加宽承接面或埋入发根后，仍须检查支撑硬边、凸台和冠部长发接口；透明渐隐只能弱化边缘。后发替换损坏原先正常区域时，保留兼容部分、否定退化试验，不能将未采用方案写成成功经验。
-- 几何稳定后再用当前材质和灯光检查高光是否沿发流连续、是否出现大片金属感或杂乱细闪。原生细丝若是灰亮来源，针对当前散射模型调反射、透射及粗糙度，并检查该模式真正生效的输入；不要把支撑面和全场照明一并压暗。更多细线或更亮高光不自动更真实，仍以原图的主束和明暗组织判断；具体参数不作为通用配方。
+- Translate "silky and layered" into main strand silhouettes and negative space, the transition between roots and support surface, the direction and spacing of fine strands, and finally how they catch the light. Check curvature, width, and taper with a few continuous long arcs first, then lay down accompanying fine strands. A high spline count, smooth shading, and the absence of bump/displacement nodes do not prove that the silhouette is fair or the hair natural.
+- When generating back-of-head hair flow parametrically, have the support surface and fine strands share one continuous direction from parting to crown to long hair. When side hair is adapted to a new outer volume, move its accompanying fine strands with it, and match changes in tip length too, so the support surface does not stick out through gaps. For local changes to the ends, preserve roots and silhouettes that are already stable.
+- When crown strands and hanging long hair are generated in separate segments, check tangents, coverage, actual spacing, and root cross-sections at the junction. Uniform meridian lines may form a ring band, and a uniform fan may crowd together dense pointed roots; matching the total counts of the two groups is not the same as matching density per unit of surface area. Boundary control points that meet also do not mean visible strands cover the seam. Check it together with radius, interpolated direction, and adjacent guide lines; where necessary, carry the strands smoothly into the neighboring hair flow and taper them, and do not simply pile on thick lines to fill the seam.
+- When a cap-shell look, horizontal light-dark lines, or large grayish bright areas appear, view the support surface, native strands, and inner layer separately with the same camera and lighting, then run hide/show comparisons on the candidate layer. First determine whether the cause is the base layer's edge showing, insufficient strand coverage, or reflection contribution. If an opacity experiment brings no visible improvement, go back to the baseline and do not stack more fade nodes. Check the top, back, three-quarter, and root close-ups before the full delivery batch.
+- Adding fine strands fixes only the areas they actually cover. After widening the receiving surface or burying the roots, still check for hard support edges, raised ledges, and the crown-to-long-hair junction; a transparent fade can only soften edges. If a back-hair replacement damages areas that were previously fine, keep the compatible parts and reject the regressed experiment, and do not write up a scheme that was not adopted as proven experience.
+- Once the geometry is stable, use the current materials and lights to check whether highlights run continuously along the hair flow and whether large metallic-looking areas or scattered glints appear. If native strands are the source of the grayish brightness, adjust reflection, transmission, and roughness for the current scattering model, and check which inputs actually take effect in that mode; do not darken the support surface and overall lighting along with them. More fine lines or brighter highlights are not automatically more realistic; keep judging by the main strands and light-dark organization of the source image, and do not treat specific parameters as a universal recipe.

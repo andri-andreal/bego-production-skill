@@ -9,7 +9,7 @@ description: Switch the workspace Claude Code install to a different account by 
 
 - Confirm whether the user wants a different account or a fresh login to the same account before you log anything out. Say plainly that a usage limit belongs to the account, so logging back into the same account does not reset it.
 
-- Use the workspace install at `claude` for every auth command, since a global install does not survive a VM replacement.
+- Use the workspace install of `claude` for every auth command, since a global install does not survive a VM replacement.
 
 - Check the current state first with `claude auth status --json`, and report only whether an account is signed in and its plan type when that is verified. Keep account identifiers out of the reply unless the user needs one to tell accounts apart.
 
@@ -45,7 +45,7 @@ description: Switch the workspace Claude Code install to a different account by 
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
 ## Alternatives for better results
 
