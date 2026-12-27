@@ -1814,7 +1814,7 @@ description: Check an AI video, photo-to-video or 3D animation route can actuall
 
 ---
 name: motion-design-animation
-description: Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, QC scorecard. Use for any character animation, video, or motion-design task.
+description: Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, visual quality gate. Use for any character animation, video, or motion-design task.
 ---
 
 # Motion Design and Character Animation
@@ -1837,7 +1837,7 @@ description: Professional programmatic character animation and motion design —
 - Read `research/cinematography.md` for shot choice, safe areas, and camera moves.
 - Read `research/color-lighting.md` for the project palettes and caption contrast rules.
 - Read `research/pacing-editing.md` for scene length, beat sync, and the 3 second hook rule.
-- Record every new technique that works in `knowledge-base/lessons-learned.md`. Record failures there too, so the next run does not repeat them.
+- Record every new technique that works in your project notes. Record failures there too, so the next run does not repeat them.
 
 ## Use the character system
 
@@ -1860,10 +1860,10 @@ description: Professional programmatic character animation and motion design —
 ## Run the visual quality gate
 
 - Never treat a successful render as proof of quality.
-- Extract frames with `tools/evaluate.py <video.mp4>` and read every frame yourself.
-- Build the contact sheet and check composition, character consistency, clipping, overlaps, distortion, and text readability.
+- Extract frames with FFmpeg, for example `mkdir -p frames && ffmpeg -i video.mp4 -vf fps=2 frames/%04d.png`, and read every frame yourself.
+- Build a contact sheet from those frames and check composition, character consistency, clipping, overlaps, distortion, and text readability.
 - Extract consecutive frames around every fast move and check for foot sliding, X legs, and props crossing the face.
-- Score the video out of 100 with the card in `tools/evaluate.py`. The target is 90.
+- Score the video out of 100 against the checks above, and name the defect behind every point lost. The target is 90.
 - If the score is below 90, record the specific fix, apply it, and re-render once. If it still fails, record the gap honestly instead of inflating the score.
 - If you could not view a frame, say so. Never fabricate visual verification.
 
@@ -1883,7 +1883,7 @@ description: Professional programmatic character animation and motion design —
 - A prop such as an umbrella pole passing through the face.
 - Squash and stretch inverted, so the ball is wide in the air and tall on impact.
 - A mascot rendered with a white background box instead of a transparent background.
-- These are all documented with fixes in `knowledge-base/lessons-learned.md`. Read that file before you start a new video.
+- Check this list, and the failures in your project notes, before you start a new video.
 
 ## END video/motion-design-animation
 
@@ -2011,11 +2011,11 @@ carrier: keep it on screen across a boundary it caused.
 
 ### 5 · Render — stills first, drafts at 30 fps, blur on the final
 
-- Stills before any render: `render.py --stills` at one time per beat
-  plus every boundary. Read every still yourself: overlaps, clipped
+- Stills before any render: have your film's renderer output one still
+  per beat plus every boundary. Read every still yourself: overlaps, clipped
   text, the carrier visible across each boundary, the robot's arm
   direction, the subject never leaving the frame.
-- Drafts at 1080p30 with the shutter off (`--samples 1`). No 60 fps
+- Drafts at 1080p30 with the shutter off (one sample per frame). No 60 fps
   render before the cut is accepted.
 - Final render with the 180° shutter (`one_take.blur`, adaptive
   samples, default 3): each moving frame is several sub-frames across
@@ -2104,8 +2104,8 @@ one ended.
 ## Relationship to motion-design-animation
 
 That skill is the character and craft layer: the 12 principles,
-rigging, the mascot, the 17 motions, the 19 expressions, the QC
-scorecard. This skill is the *film* layer on top of it: one camera,
+rigging, the mascot, the 17 motions, the 19 expressions, the visual
+quality gate. This skill is the *film* layer on top of it: one camera,
 one world, carries between beats, the shutter, the oracle. A film uses
 both — motion-design-animation for how things move, one-take for how
 the beats join. Do not duplicate the motion library here; import what

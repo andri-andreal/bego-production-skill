@@ -4,8 +4,6 @@
 
 **33 agent skills from daily full production** — Instagram, video production, and publishing operations. These are not tutorial examples: they are the working rules an AI agent uses to brainstorm, build, QC, schedule, publish, and audit short-form content every day, cleaned up and generalized so anyone can use them.
 
-![Pixel-art story short, contact sheet](examples/story-pixel-art-contact-sheet.jpg)
-
 ## What's inside
 
 | Category | Skills | Covers |
@@ -14,19 +12,7 @@
 | [Video production](skills/video/) | 13 | background music, Blender characters, delegated builds, media route checks, motion design, one-take film, serial gates, brief/QC/style checks, narration timing, preview delivery, VM-resilient production |
 | [Publishing & ops](skills/publishing/) | 7 | account switching, complete-answer delivery, dated news options, message-send verification, scheduled-post changes, slate and slot-count checks |
 
-## Examples from production
-
-The same story short, rebuilt in two styles by two different builders — style verification and preview delivery skills in action:
-
-| 2.5D pixel art | Paper pop-up book 2.5D |
-|---|---|
-| ![Pixel art contact sheet](examples/story-pixel-art-contact-sheet.jpg) | ![Paper pop-up contact sheet](examples/story-paper-popup-contact-sheet.jpg) |
-
-A reflective daily short (hook, karaoke captions, closing question):
-
-![Reflective short contact sheet](examples/reflective-short-contact-sheet.jpg)
-
-Example outputs and workflow notes live in [`examples/`](examples/README.md).
+How the skills chain together in production is described in [`examples/`](examples/README.md).
 
 ## Install
 
@@ -75,7 +61,7 @@ Each skill is a folder with a `SKILL.md` (YAML frontmatter `name` + `description
 | [`blender-character-workflow`](skills/video/blender-character-workflow/SKILL.md) | Create or repair editable Blender characters from character reference art. Covers nine-view references, reference alignment, face and hair shaping, multi-view validation, and optional extension to full body and rigging. Use for recreating anime-style characters, building complete faces, and delivering character project files. Not for generating standalone 2D portraits or for unrelated Blender scenes. |
 | [`delegated_video_builds`](skills/video/delegated_video_builds/SKILL.md) | Delegate video rendering to the named builder, verify it actually ran, check its usage limit, and report builder, quota and status without being chased. |
 | [`generated_media_route_check`](skills/video/generated_media_route_check/SKILL.md) | Check an AI video, photo-to-video or 3D animation route can actually run before promising it, separate a named language model from its coding harness and from a video generator, get approval for any different route, and name the verified builder on delivery. |
-| [`motion-design-animation`](skills/video/motion-design-animation/SKILL.md) | Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, QC scorecard. Use for any character animation, video, or motion-design task. |
+| [`motion-design-animation`](skills/video/motion-design-animation/SKILL.md) | Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, visual quality gate. Use for any character animation, video, or motion-design task. |
 | [`one-take`](skills/video/one-take/SKILL.md) | Make short motion films as ONE continuous take on the PIL pipeline — one virtual camera over one world, every beat growing out of the one before, 180-degree-shutter motion blur, and an oracle that measures continuity before a human watches. Use for tech-news videos and any narrated explainer where the current card-stack format reads like a slideshow. Not for long-form edits or multi-scene dramas. |
 | [`serial_episode_sample_gate`](skills/video/serial_episode_sample_gate/SKILL.md) | Gate a new video series or new visual style on an approved episode 1 sample, with a real story synopsis, a verified searchable style name and visible people, before building the remaining episodes. |
 | [`video_brief_conformance_check`](skills/video/video_brief_conformance_check/SKILL.md) | Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability and narrative proportion, then verify the finished cut against them before sending the preview. |

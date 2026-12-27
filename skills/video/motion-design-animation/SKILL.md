@@ -1,6 +1,6 @@
 ---
 name: motion-design-animation
-description: Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, QC scorecard. Use for any character animation, video, or motion-design task.
+description: Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, visual quality gate. Use for any character animation, video, or motion-design task.
 ---
 
 # Motion Design and Character Animation
@@ -23,7 +23,7 @@ description: Professional programmatic character animation and motion design —
 - Read `research/cinematography.md` for shot choice, safe areas, and camera moves.
 - Read `research/color-lighting.md` for the project palettes and caption contrast rules.
 - Read `research/pacing-editing.md` for scene length, beat sync, and the 3 second hook rule.
-- Record every new technique that works in `knowledge-base/lessons-learned.md`. Record failures there too, so the next run does not repeat them.
+- Record every new technique that works in your project notes. Record failures there too, so the next run does not repeat them.
 
 ## Use the character system
 
@@ -46,10 +46,10 @@ description: Professional programmatic character animation and motion design —
 ## Run the visual quality gate
 
 - Never treat a successful render as proof of quality.
-- Extract frames with `tools/evaluate.py <video.mp4>` and read every frame yourself.
-- Build the contact sheet and check composition, character consistency, clipping, overlaps, distortion, and text readability.
+- Extract frames with FFmpeg, for example `mkdir -p frames && ffmpeg -i video.mp4 -vf fps=2 frames/%04d.png`, and read every frame yourself.
+- Build a contact sheet from those frames and check composition, character consistency, clipping, overlaps, distortion, and text readability.
 - Extract consecutive frames around every fast move and check for foot sliding, X legs, and props crossing the face.
-- Score the video out of 100 with the card in `tools/evaluate.py`. The target is 90.
+- Score the video out of 100 against the checks above, and name the defect behind every point lost. The target is 90.
 - If the score is below 90, record the specific fix, apply it, and re-render once. If it still fails, record the gap honestly instead of inflating the score.
 - If you could not view a frame, say so. Never fabricate visual verification.
 
@@ -69,4 +69,4 @@ description: Professional programmatic character animation and motion design —
 - A prop such as an umbrella pole passing through the face.
 - Squash and stretch inverted, so the ball is wide in the air and tall on impact.
 - A mascot rendered with a white background box instead of a transparent background.
-- These are all documented with fixes in `knowledge-base/lessons-learned.md`. Read that file before you start a new video.
+- Check this list, and the failures in your project notes, before you start a new video.

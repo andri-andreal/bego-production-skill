@@ -87,6 +87,3 @@ const cam = combineCamera(shotPreset('medium'), { scale: pushIn(frame, { to: 1.1
 npm install        # installs typescript (devDependency)
 npx tsc --noEmit   # tsconfig.json at the skill root
 ```
-
-The example Remotion project in `examples/remotion/` shows a minimal
-composition wiring the mascot to the walk + idle motions.

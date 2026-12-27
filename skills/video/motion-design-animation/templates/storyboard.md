@@ -39,5 +39,5 @@ Shot types: extreme wide, wide, medium, medium close-up, close-up, extreme close
 
 - Frames extracted at:
 - Contact sheet path:
-- Score (see tools/evaluate.py): /100
+- Score (see the visual quality gate in SKILL.md): /100
 - Fixes applied:

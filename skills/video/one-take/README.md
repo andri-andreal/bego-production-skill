@@ -71,24 +71,14 @@ reusing their code.
 
 ## Reference implementation
 
-The first test film is the Anthropic your brand video, rebuilt as a
-one-take:
+The first test film rebuilt an existing card-stack news video as a
+one-take. Its renderer and assets are not included in this repo. Its
+final oracle report: PASS, continuity 1.00, rhythm CV 0.36, stillness
+63%, audio VO peak -1.1 dBFS, framing 1.0.
 
-- Beat sheet: `<workspace>/anthropic-delay/ONETAKE_BEAT_SHEET.md`
-- Renderer: `<workspace>/anthropic-delay/render-onetake.py`
-  (`--stills`, `--oracle`; the full render is `python3
-  render-onetake.py full` — run it in the foreground, it takes
-  several minutes)
-- Stills: `<workspace>/anthropic-delay/checks-onetake/`
-- Oracle report: `<workspace>/anthropic-delay/oracle-report.json`
-  (final: PASS, continuity 1.00, rhythm CV 0.36, stillness 63%,
-  audio VO peak -1.1 dBFS, framing 1.0)
-
-It reuses the v3 inputs (script, VO, word timings, robot assets with
-the fixed pointing, captions machinery) and keeps the dark
-near-black + terminal-green look, robot bottom-right, karaoke captions
-bottom-left, LIVE side panel. World 1620×6800, five beats stacked
-vertically, camera keys in `CAM_KEYS` in the renderer.
+It kept a dark near-black + terminal-green look, robot bottom-right,
+karaoke captions bottom-left, LIVE side panel. World 1620×6800, five
+beats stacked vertically.
 
 ## Related skills
 

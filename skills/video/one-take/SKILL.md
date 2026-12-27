@@ -119,11 +119,11 @@ carrier: keep it on screen across a boundary it caused.
 
 ### 5 · Render — stills first, drafts at 30 fps, blur on the final
 
-- Stills before any render: `render.py --stills` at one time per beat
-  plus every boundary. Read every still yourself: overlaps, clipped
+- Stills before any render: have your film's renderer output one still
+  per beat plus every boundary. Read every still yourself: overlaps, clipped
   text, the carrier visible across each boundary, the robot's arm
   direction, the subject never leaving the frame.
-- Drafts at 1080p30 with the shutter off (`--samples 1`). No 60 fps
+- Drafts at 1080p30 with the shutter off (one sample per frame). No 60 fps
   render before the cut is accepted.
 - Final render with the 180° shutter (`one_take.blur`, adaptive
   samples, default 3): each moving frame is several sub-frames across
@@ -212,8 +212,8 @@ one ended.
 ## Relationship to motion-design-animation
 
 That skill is the character and craft layer: the 12 principles,
-rigging, the mascot, the 17 motions, the 19 expressions, the QC
-scorecard. This skill is the *film* layer on top of it: one camera,
+rigging, the mascot, the 17 motions, the 19 expressions, the visual
+quality gate. This skill is the *film* layer on top of it: one camera,
 one world, carries between beats, the shutter, the oracle. A film uses
 both — motion-design-animation for how things move, one-take for how
 the beats join. Do not duplicate the motion library here; import what
