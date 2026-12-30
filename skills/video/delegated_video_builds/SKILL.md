@@ -1,6 +1,6 @@
 ---
 name: delegated_video_builds
-description: Delegate video rendering to the named builder, verify it actually ran, check its usage limit, and report builder, quota and status without being chased.
+description: Delegate video rendering to the named builder, verify it actually ran, checkpoint frames resumably, estimate heavy renders, check disk headroom and the builder usage limit, separate requested from confirmed models, and report builder, quota and status without being chased.
 ---
 
 # Delegated Video Builds
@@ -9,7 +9,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Follow this skill over the render it yourself line in vm_resilient_video_production for who renders a video. That skill still governs workspace storage, checkpointing, and restart recovery, and its foreground rule is met by running the delegated builder in bounded foreground runs you monitor, never as an unmonitored background agent.
 
-- Delegate every video build and rebuild to Claude Code (the workspace `claude` install) by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
+- Delegate every video build and rebuild to Claude Code at your configured Claude Code CLI (`<builder-cli>`) by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
 
 - For a non-interactive Claude Code run, pass `--permission-mode acceptEdits` and `--allowedTools "Bash,Read,Write,Edit,Glob,Grep"` after the prompt so it does not stall asking for file and tool permissions.
 
@@ -17,7 +17,13 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Write the build brief to a file in the episode folder under `<workspace>` before you start so the brief, inputs, and outputs survive a VM restart.
 
-- Run the delegated build in bounded foreground runs and checkpoint each finished scene so a restart loses at most one scene.
+- Put a progress contract in every build brief. The builder checkpoints rendered frames into the episode folder under `<workspace>` in batches as it goes, never only in temporary storage, and updates a progress file in that folder at each batch with the stage, frames done against total frames, and the time of the update, so a restart resumes from the last checkpointed frame, losing at most one batch even inside a single long scene, and any chat can read verified progress without asking the builder.
+
+- Estimate a heavy render before it starts from the total frame count, resolution and a timed sample of frames, and state the expected duration, frame count and resumable checkpointing in the message that starts the build. A CPU only realistic render that will take hours is named as hours up front, not discovered by the user through repeated status questions.
+
+- Check workspace disk headroom before a heavy render or a batch of builds starts, and estimate the frames, master and preview size against that headroom. A full workspace quota blocks renders and even log writes, so surface low headroom and the cleanup choice before building, delete only agreed intermediates, and never promise a finish time while the quota cannot hold the output.
+
+- Run the delegated build in bounded foreground runs, one scene at a time where a scene is the natural unit, so the frame checkpointing above loses at most one batch or scene to a restart.
 
 - Never silently substitute your own renderer when the delegated build fails or stalls. Tell the user what failed and ask before changing the rendering route.
 
@@ -33,13 +39,15 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Name the builder and model in the message that starts a build and again in the delivery message, without waiting for the user to ask. When the builder changes mid build, name the new builder and the reason in that same message.
 
+- Separate a requested model from a confirmed serving model. Check the builder output for an unrecognized model warning before labelling a build with that model name, and when the warning appears say requested but not confirmed in the start and delivery messages instead of asserting the model made it. Offer a known model as the alternative when the user needs a confirmed one.
+
 - Correct the record at once if a build used a different route than the one requested.
 
 ## Check the builder limit before it bites
 
 - Check the actual usage limit before a long build and when the user asks whether the limit is safe. Capture the token and usage figures from the builder log or usage screen as part of finishing every build, so the delivery message already carries them and a token question is never answered not recorded. Never infer that the limit is safe from the absence of an error so far.
 
-- For Claude Code, enter the interactive session from `claude` and type `/usage`. Read the five hour percentage, the weekly percentage, both reset times and whether usage credits are on.
+- For Claude Code, enter the interactive session from your configured Claude Code CLI (`<builder-cli>`) and type `/usage`. Read the five hour percentage, the weekly percentage, both reset times and whether usage credits are on.
 
 - For MiniMax Code, read `/usage` in the interactive mcode session. Read the weekly and five hour percentages, the reset time and the untouched credit balance.
 
@@ -55,7 +63,9 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Send a short status update at each build milestone and whenever a build stalls, fails, or finishes, without waiting for the user to ask.
 
-- Answer a status question with the build name, its stage and the last verified progress or blocker in that same message. A bare still rendering or still building reply is not a status report and invites the next chase.
+- Read the progress file, or count checkpointed frames in the episode folder, before answering any status or percentage question. Answer with the build name, stage, verified percentage with frames done against total, when that progress was recorded, and a revised finish estimate from the recent frame rate. A bare still rendering or still building reply is not a status report and invites the next chase, and a percentage is never reported as unreadable while a progress file or checkpointed frames exist to count.
+
+- Send a revised estimate proactively as soon as the frame rate shows the earlier estimate will slip, and again before a stated finish time passes unfinished. Say what changed, such as a restart that lost uncheckpointed frames, and give the new verified percentage beside the new estimate instead of letting the old estimate expire in silence.
 
 - Send the direct labeled preview link in the same message that reports a finished video, and resend it at once when the user asks where it is.
 
@@ -65,7 +75,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 

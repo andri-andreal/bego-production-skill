@@ -2,15 +2,15 @@
 
 > Nama boleh bego, opini jangan. *(The name may be silly, the opinions must not be.)*
 
-**33 agent skills from daily full production** — Instagram, video production, and publishing operations. These are not tutorial examples: they are the working rules an AI agent uses to brainstorm, build, QC, schedule, publish, and audit short-form content every day, cleaned up and generalized so anyone can use them.
+**35 agent skills from daily full production** — Instagram, video production, and publishing operations. These are not tutorial examples: they are the working rules an AI agent uses to brainstorm, build, QC, schedule, publish, and audit short-form content every day, cleaned up and generalized so anyone can use them.
 
 ## What's inside
 
 | Category | Skills | Covers |
 |---|---:|---|
 | [Instagram](skills/instagram/) | 13 | audit, caption, carousel, comment, DM, humanize, plan, profile, reel, reply, repurpose, story, viral research |
-| [Video production](skills/video/) | 13 | background music, Blender characters, delegated builds, media route checks, motion design, one-take film, serial gates, brief/QC/style checks, narration timing, preview delivery, VM-resilient production |
-| [Publishing & ops](skills/publishing/) | 7 | account switching, complete-answer delivery, dated news options, message-send verification, scheduled-post changes, slate and slot-count checks |
+| [Video production](skills/video/) | 14 | background music, Blender characters, delegated builds, media route checks, motion design, one-take film, serial gates, Three.js realistic scene presets, brief/QC/style checks, narration timing, preview delivery, VM-resilient production |
+| [Publishing & ops](skills/publishing/) | 8 | account switching, complete-answer delivery, dated news options, message-send verification, scheduled-post changes, scoped media cleanup, slate and slot-count checks |
 
 How the skills chain together in production is described in [`examples/`](examples/README.md).
 
@@ -21,7 +21,7 @@ Clone, then manually copy the skill folders you want into your agent's skills fo
 ```bash
 git clone https://github.com/andri-andreal/bego-production-skill.git
 cd bego-production-skill
-# copy all 33 skills
+# copy all 35 skills
 cp -r skills/instagram/* skills/video/* skills/publishing/* ~/.claude/skills/
 # or copy just some, e.g.:
 cp -r skills/instagram/ig-reel skills/video/video_preflight_qc ~/.claude/skills/
@@ -53,33 +53,35 @@ Each skill is a folder with a `SKILL.md` (YAML frontmatter `name` + `description
 | [`ig-story`](skills/instagram/ig-story/SKILL.md) | Write the day's Instagram Stories - the frame-by-frame sequence, which stickers to use where, and the one that moves people into the DMs. Use when the user says "stories", "what do I post on my story", "story sequence", "poll idea", "I have nothing to story about", or wants to sell something without making a post about it. |
 | [`ig-viral`](skills/instagram/ig-viral/SKILL.md) | Go and find the reels that are actually working right now in the user's niche, rank them by how far each beat its own account, name the hook formula each one used, and turn that into a swipe file they can shoot from. Use when the user says "find viral videos", "what's working right now", "what are people posting in my niche", "reverse engineer this account", "build me a swipe file", "why is this reel doing numbers", or asks what to make next and has no evidence to answer with. |
 
-### Video production (13)
+### Video production (14)
 
 | Skill | What it does |
 |---|---|
 | [`background-music`](skills/video/background-music/SKILL.md) | Generate and mix royalty-free background music (BGM) for short videos — procedural synth bed in calm, horror, upbeat, pixel/chiptune, tech, or cinematic mood, ducked under voice-over with ffmpeg. Use when a video needs background music, a music bed, horror ambience, or chiptune backing and no licensed track is supplied. No API key, no downloads, stdlib Python only. |
 | [`blender-character-workflow`](skills/video/blender-character-workflow/SKILL.md) | Create or repair editable Blender characters from character reference art. Covers nine-view references, reference alignment, face and hair shaping, multi-view validation, and optional extension to full body and rigging. Use for recreating anime-style characters, building complete faces, and delivering character project files. Not for generating standalone 2D portraits or for unrelated Blender scenes. |
-| [`delegated_video_builds`](skills/video/delegated_video_builds/SKILL.md) | Delegate video rendering to the named builder, verify it actually ran, check its usage limit, and report builder, quota and status without being chased. |
+| [`delegated_video_builds`](skills/video/delegated_video_builds/SKILL.md) | Delegate video rendering to the named builder, verify it actually ran, checkpoint frames resumably, estimate heavy renders, check disk headroom and the builder usage limit, separate requested from confirmed models, and report builder, quota and status without being chased. |
 | [`generated_media_route_check`](skills/video/generated_media_route_check/SKILL.md) | Check an AI video, photo-to-video or 3D animation route can actually run before promising it, separate a named language model from its coding harness and from a video generator, get approval for any different route, and name the verified builder on delivery. |
 | [`motion-design-animation`](skills/video/motion-design-animation/SKILL.md) | Professional programmatic character animation and motion design — 12 Principles, rigging/FK/IK, walk/run cycles, lip sync, cinematography, 17 motions, 19 expressions, visual quality gate. Use for any character animation, video, or motion-design task. |
 | [`one-take`](skills/video/one-take/SKILL.md) | Make short motion films as ONE continuous take on the PIL pipeline — one virtual camera over one world, every beat growing out of the one before, 180-degree-shutter motion blur, and an oracle that measures continuity before a human watches. Use for tech-news videos and any narrated explainer where the current card-stack format reads like a slideshow. Not for long-form edits or multi-scene dramas. |
-| [`serial_episode_sample_gate`](skills/video/serial_episode_sample_gate/SKILL.md) | Gate a new video series or new visual style on an approved episode 1 sample, with a real story synopsis, a verified searchable style name and visible people, before building the remaining episodes. |
-| [`video_brief_conformance_check`](skills/video/video_brief_conformance_check/SKILL.md) | Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability and narrative proportion, then verify the finished cut against them before sending the preview. |
+| [`serial_episode_sample_gate`](skills/video/serial_episode_sample_gate/SKILL.md) | Gate a new video series or new visual style on an approved part 1 sample with a real story synopsis, natural pacing, personal character build, introductions on first meeting, a narrator budget and an audited voiceover duration, before building the remaining parts. |
+| [`threejs-realistic-scene-presets`](skills/video/threejs-realistic-scene-presets/SKILL.md) | Build realistic Three.js scenes for short vertical video with an 11-preset polish stack, honest approximations, demo-versus-story presentation modes, CPU/SwiftShader render budgeting, resumable segment rendering, face-still checks and locked serial assets. Use for programmatic 3D scenes, technique demos and story episodes rendered in headless Chrome. |
+| [`video_brief_conformance_check`](skills/video/video_brief_conformance_check/SKILL.md) | Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability, narrative proportion, comparable-video research, ranking reveal, scoring popup and basis claims, and demo-versus-story presentation layers, then verify the finished cut against them before sending the preview. |
 | [`video_narration_timing`](skills/video/video_narration_timing/SKILL.md) | Align narration to visuals in fixed duration videos and add narration to an existing dialogue video without covering the original conversation. |
-| [`video_preflight_qc`](skills/video/video_preflight_qc/SKILL.md) | Check footage provenance, official versus fan sources, segment relevance, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them. |
+| [`video_preflight_qc`](skills/video/video_preflight_qc/SKILL.md) | Check footage provenance, official versus fan sources, segment relevance, demonstrated central event, real footage over labelled substitutes, face stills for realistic people, real result proof in promo videos, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them. |
 | [`video_preview_delivery`](skills/video/video_preview_delivery/SKILL.md) | Deliver a finished video preview as a labeled playable link in the same message as the done report, and explain plainly when an upload approval timeout blocks the link. |
 | [`video_style_verification`](skills/video/video_style_verification/SKILL.md) | Present visual style options with exact gallery names and contrasting example images, verify a named style is visibly present across a finished video, and audit in-flight or scheduled videos when the style rule changes. |
 | [`vm_resilient_video_production`](skills/video/vm_resilient_video_production/SKILL.md) | Build long videos on a VM that can restart at any time so work survives, installs stay in place, and renders finish. |
 
-### Publishing & ops (7)
+### Publishing & ops (8)
 
 | Skill | What it does |
 |---|---|
 | [`claude_code_account_switch`](skills/publishing/claude_code_account_switch/SKILL.md) | Switch the workspace Claude Code install to a different account by verifying logout, capturing the fresh login link from the waiting process, and verifying the new login before resuming work. |
-| [`complete_answer_delivery`](skills/publishing/complete_answer_delivery/SKILL.md) | Answer status, slate, schedule, audit, insight and confirmation questions with the full grouped detail in the same message in every chat, and resolve a short this or schedule-it command to its replied-to item instead of the latest one. |
+| [`complete_answer_delivery`](skills/publishing/complete_answer_delivery/SKILL.md) | Answer status, slate, schedule, audit, insight, news-option and confirmation questions with the full grouped detail and every handed-back attachment in the same message in every chat, relay preview and slate results with their deciding fields instead of a headline and score, list each in-flight build with its own stage, and resolve a short this or schedule-it command to its replied-to item without asking which one. |
 | [`dated_news_options`](skills/publishing/dated_news_options/SKILL.md) | Present news story options with a verified publication date for each story and a clear new today or still warm label. |
 | [`messaging_whatsapp_verification_amendment`](skills/publishing/messaging_whatsapp_verification_amendment/SKILL.md) | Verify WhatsApp messages sent through a browser session so a message is never reported sent or delivered without live verification. Use whenever the user asks to send a WhatsApp message. |
 | [`scheduled_post_changes`](skills/publishing/scheduled_post_changes/SKILL.md) | Move or reschedule scheduled posts without touching the wrong series by listing every matching post and confirming the exact post before any change. |
+| [`scoped_media_cleanup`](skills/publishing/scoped_media_cleanup/SKILL.md) | Delete media from a scheduler or storage service only in the exact batch the user approved, honor a narrowed scope immediately, and verify no scheduled post lost its media. Use before any bulk media cleanup, storage-full swap, or test deletion. |
 | [`social_publishing_slate_check_amendment`](skills/publishing/social_publishing_slate_check_amendment/SKILL.md) | Check the content slate before suggesting or scheduling social posts, so suggestions check the existing slate, chosen slots are explained with destinations and bound to any date stated in the content, extras are offered at the earliest extra time, and tomorrow gaps are reported with proposed fills. |
 | [`social_publishing_slot_count_amendment`](skills/publishing/social_publishing_slot_count_amendment/SKILL.md) | Check slot counts whenever you schedule, replace or verify a social post, so scheduling verifies exactly the approved number of posts per account and slot, same day platform upload quota risk is counted before stacking mirrors, and publication is verified instead of assumed from scheduling. |
 

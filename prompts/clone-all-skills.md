@@ -6,7 +6,7 @@ or change rules). Preserve names, frontmatter, triggers, and rule order.
 Adapt only platform-specific paths/tools and report adaptations. Replace
 placeholders (`your brand`, `<workspace>`) by asking the user, never invent
 accounts. Never request or store passwords/tokens/API keys. Skills with
-scripts/assets need those files copied from the repo. Verify 33 folders and
+scripts/assets need those files copied from the repo. Verify 35 folders and
 report a table by category.
 
 
@@ -1668,7 +1668,7 @@ When the user asks for cleanup, stop the related write tasks, list the projects 
 
 ---
 name: delegated_video_builds
-description: Delegate video rendering to the named builder, verify it actually ran, check its usage limit, and report builder, quota and status without being chased.
+description: Delegate video rendering to the named builder, verify it actually ran, checkpoint frames resumably, estimate heavy renders, check disk headroom and the builder usage limit, separate requested from confirmed models, and report builder, quota and status without being chased.
 ---
 
 # Delegated Video Builds
@@ -1677,7 +1677,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Follow this skill over the render it yourself line in vm_resilient_video_production for who renders a video. That skill still governs workspace storage, checkpointing, and restart recovery, and its foreground rule is met by running the delegated builder in bounded foreground runs you monitor, never as an unmonitored background agent.
 
-- Delegate every video build and rebuild to Claude Code (the workspace `claude` install) by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
+- Delegate every video build and rebuild to Claude Code at your configured Claude Code CLI (`<builder-cli>`) by default instead of rendering with your own renderer. Use another builder such as Codex or MiniMax Code only when the user directs that test or switch.
 
 - For a non-interactive Claude Code run, pass `--permission-mode acceptEdits` and `--allowedTools "Bash,Read,Write,Edit,Glob,Grep"` after the prompt so it does not stall asking for file and tool permissions.
 
@@ -1685,7 +1685,13 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Write the build brief to a file in the episode folder under `<workspace>` before you start so the brief, inputs, and outputs survive a VM restart.
 
-- Run the delegated build in bounded foreground runs and checkpoint each finished scene so a restart loses at most one scene.
+- Put a progress contract in every build brief. The builder checkpoints rendered frames into the episode folder under `<workspace>` in batches as it goes, never only in temporary storage, and updates a progress file in that folder at each batch with the stage, frames done against total frames, and the time of the update, so a restart resumes from the last checkpointed frame, losing at most one batch even inside a single long scene, and any chat can read verified progress without asking the builder.
+
+- Estimate a heavy render before it starts from the total frame count, resolution and a timed sample of frames, and state the expected duration, frame count and resumable checkpointing in the message that starts the build. A CPU only realistic render that will take hours is named as hours up front, not discovered by the user through repeated status questions.
+
+- Check workspace disk headroom before a heavy render or a batch of builds starts, and estimate the frames, master and preview size against that headroom. A full workspace quota blocks renders and even log writes, so surface low headroom and the cleanup choice before building, delete only agreed intermediates, and never promise a finish time while the quota cannot hold the output.
+
+- Run the delegated build in bounded foreground runs, one scene at a time where a scene is the natural unit, so the frame checkpointing above loses at most one batch or scene to a restart.
 
 - Never silently substitute your own renderer when the delegated build fails or stalls. Tell the user what failed and ask before changing the rendering route.
 
@@ -1701,13 +1707,15 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Name the builder and model in the message that starts a build and again in the delivery message, without waiting for the user to ask. When the builder changes mid build, name the new builder and the reason in that same message.
 
+- Separate a requested model from a confirmed serving model. Check the builder output for an unrecognized model warning before labelling a build with that model name, and when the warning appears say requested but not confirmed in the start and delivery messages instead of asserting the model made it. Offer a known model as the alternative when the user needs a confirmed one.
+
 - Correct the record at once if a build used a different route than the one requested.
 
 ## Check the builder limit before it bites
 
 - Check the actual usage limit before a long build and when the user asks whether the limit is safe. Capture the token and usage figures from the builder log or usage screen as part of finishing every build, so the delivery message already carries them and a token question is never answered not recorded. Never infer that the limit is safe from the absence of an error so far.
 
-- For Claude Code, enter the interactive session from `claude` and type `/usage`. Read the five hour percentage, the weekly percentage, both reset times and whether usage credits are on.
+- For Claude Code, enter the interactive session from your configured Claude Code CLI (`<builder-cli>`) and type `/usage`. Read the five hour percentage, the weekly percentage, both reset times and whether usage credits are on.
 
 - For MiniMax Code, read `/usage` in the interactive mcode session. Read the weekly and five hour percentages, the reset time and the untouched credit balance.
 
@@ -1723,7 +1731,9 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 - Send a short status update at each build milestone and whenever a build stalls, fails, or finishes, without waiting for the user to ask.
 
-- Answer a status question with the build name, its stage and the last verified progress or blocker in that same message. A bare still rendering or still building reply is not a status report and invites the next chase.
+- Read the progress file, or count checkpointed frames in the episode folder, before answering any status or percentage question. Answer with the build name, stage, verified percentage with frames done against total, when that progress was recorded, and a revised finish estimate from the recent frame rate. A bare still rendering or still building reply is not a status report and invites the next chase, and a percentage is never reported as unreadable while a progress file or checkpointed frames exist to count.
+
+- Send a revised estimate proactively as soon as the frame rate shows the earlier estimate will slip, and again before a stated finish time passes unfinished. Say what changed, such as a restart that lost uncheckpointed frames, and give the new verified percentage beside the new estimate instead of letting the old estimate expire in silence.
 
 - Send the direct labeled preview link in the same message that reports a finished video, and resend it at once when the user asks where it is.
 
@@ -1733,7 +1743,7 @@ description: Delegate video rendering to the named builder, verify it actually r
 
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
@@ -2129,7 +2139,7 @@ own films (the Anthropic one-take test film is the first calibration).
 
 ---
 name: serial_episode_sample_gate
-description: Gate a new video series or new visual style on an approved episode 1 sample, with a real story synopsis, a verified searchable style name and visible people, before building the remaining episodes.
+description: Gate a new video series or new visual style on an approved part 1 sample with a real story synopsis, natural pacing, personal character build, introductions on first meeting, a narrator budget and an audited voiceover duration, before building the remaining parts.
 ---
 
 # Serial Episode Sample Gate
@@ -2174,9 +2184,29 @@ description: Gate a new video series or new visual style on an approved episode 
 
 - Send the checked episode 1 preview with the exact gallery style name, the builder that actually rendered it and the honest limits of that cut, then wait for the user to approve both the story and the rendered style before building episode 2 onward.
 
+## Pace part 1 like a real story, not a plot dump
+
+- Label the sample `PART 1` only. Do not show a total episode count on screen, in the caption or in the pinned comment unless the user explicitly wants the full run announced; a long series earns its length part by part.
+
+- Open with the protagonist's ordinary life before the inciting incident: waking up, the commute, a small personal detail that makes viewers care who this person is. Build the personal stakes first, then let the conflict arrive as a seed near the end of part 1 instead of cramming the whole premise into the sample.
+
+- Introduce each character when the protagonist meets them, not in a catalog montage. The narrator names who they are and their role in one short line, then their own dialogue and behavior show their personality. A viewer finishing part 1 should be able to say who everyone is.
+
+- Budget the narrator. Introductions, time/place transitions and the closing hook are narrator work; the story itself belongs to character dialogue. If narration passes roughly a third of the runtime, shorten introductions to name plus role and move personality into dialogue and visuals.
+
+- Audit pacing from measured audio before rendering. Generate the voiceover first, measure its total duration against the episode cap, and count the breathing room left for pauses between lines. Voiceover that nearly fills the cap leaves no natural pauses and will feel rushed no matter how good the visuals are; trim words until each line can land with a beat of silence or ambient sound around it. Never speed up, trim or overlap voiceover to force the fit.
+
+- Do not promise a daily part in the caption or pinned comment unless the render cost per part actually supports that cadence. Say the story continues in the next part, and commit to a schedule only when it is real.
+
+## Lock assets and continuity across parts
+
+- Keep a reusable asset library for the series: a fixed ID per character, face morph, hair, skin tone, height and proportions, signature wardrobe colors, signature props, recurring sets and camera presets. Every part reuses the locked assets so a person looks like the same person in part 12 as in part 1.
+
+- Track continuity in writing per part: what each character knows, wears, carries and promised, which sets and props appeared, and which story seeds are planted but not yet paid off. Check the tracker before writing the next part, not after rendering it.
+
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
@@ -2193,7 +2223,7 @@ description: Gate a new video series or new visual style on an approved episode 
 
 ---
 name: video_brief_conformance_check
-description: Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability and narrative proportion, then verify the finished cut against them before sending the preview.
+description: Turn a video brief into checkable specs for clip count, format, duration, template type, named subjects and their official logos, item type, caption placement, overlay layout and stability, narrative proportion, comparable-video research, ranking reveal, scoring popup and basis claims, and demo-versus-story presentation layers, then verify the finished cut against them before sending the preview.
 ---
 
 # Video Brief Conformance Check
@@ -2212,15 +2242,33 @@ description: Turn a video brief into checkable specs for clip count, format, dur
 
 - Add narrative proportion as its own spec when the brief names a main story and a setup. Record which part carries the long stretch and which part stays a short intro, with a rough share of the runtime for each.
 
-- Add identity specs for every named company, product or game segment. Record the official logo that must appear on screen rather than text alone, the channel logo that belongs in any branding bar or top overlay, and, for each item in a list or review, the type or genre plus a brief descriptor its segment must state.
+- Add identity specs for every named company, product or game segment. Record the official logo that must appear on screen rather than text alone, the channel logo that belongs in any branding bar or top overlay, and, for each item in a list or review, the type or genre plus a brief descriptor its segment must state. In a ranking, the item logo and descriptor appear at its reveal beat, not before it.
 
 - Ask one short question before building when an unstated spec changes the deliverable itself, such as one clip against several or a full portrait crop against a letterboxed one, instead of assuming the larger batch.
 
 - Carry the spec list into any delegated build brief, so the builder checks against the same list rather than rederiving it from the chat.
 
+## Research comparable videos before claiming a gap
+
+- Search comparable videos in the user's language and market as well as global ones, naming local creators and channels in the search, before concluding what already exists. Cover the content of those videos, such as their list, order and reasons, not only their format.
+
+- Report an absence as not found in the searches you ran, with the searches named. Never present an unsearched or thinly searched space as empty, first or unclaimed.
+
+- Verify a reference link the user supplies through its metadata, captions or transcript, or the live page, before asking the user for a title or screenshot. When one route fails, try another route in the same turn and say which routes failed.
+
+## Hold the ranking reveal and state the basis
+
+- Add a reveal spec to every ranking or list brief. Item names stay hidden in the opening montage, transitions and segment starts until that item's reveal beat, in visuals, voiceover and captions alike. A hook may name the contenders the thesis is about, but it must not leak the ranked order.
+
+- Show the scoring method as an on-screen popup early in the video, with each criterion and its weight appearing in step with the narration, instead of leaving the basis only in spoken words or a description.
+
+- State the basis of the ranking in the script, such as awards, critic scores and player impact. Never claim the creator finished, played or tested every item unless that is verified true, and check the script and captions for that claim before recording.
+
 ## Match template assets to the video type
 
 - Check every reused template asset against the video type before rendering, so ranking panels, numbered transitions and list graphics appear only in ranking or list videos and plain transitions serve news and other non-list videos.
+
+- Separate a rendering technique from the presentation layer that demonstrated it. One by one enhancement reveals, before and after toggles and numbered technique chips or labels belong to demo and tutorial videos. A story or other narrative video using the same technique is fully polished from the first frame to the end with no reveal transitions and no technique chips, unless the user explicitly asks for the reveal format in that video. Approving the technique or style is not approving the demo presentation layer, so state which presentation layer applies in the proposal or brainstorm before building, and frame-check the start, middle and end of a non-demo cut for leaked chips and labels.
 
 - Read the text on transition, ident and overlay assets in a frame check, since a filename alone does not say what the asset shows on screen.
 
@@ -2240,11 +2288,13 @@ description: Turn a video brief into checkable specs for clip count, format, dur
 
 - Measure the segment timings against the narrative proportion spec, and confirm the main story carries the long stretch while the setup stays short.
 
+- Frame-check a ranking cut at the opening, every transition and the first seconds of each segment for leaked names, including logos burned into footage, and read the voiceover and captions at those points for names spoken before the reveal. Confirm the scoring popup appears early with its weights in step with the narration.
+
 - Fix a failed spec and recheck that spec before sending the preview. When a spec cannot be met, name that failure in the delivery message and let the user decide, instead of reporting only a quality score.
 
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
@@ -2331,7 +2381,7 @@ description: Align narration to visuals in fixed duration videos and add narrati
 
 ---
 name: video_preflight_qc
-description: Check footage provenance, official versus fan sources, segment relevance, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them.
+description: Check footage provenance, official versus fan sources, segment relevance, demonstrated central event, real footage over labelled substitutes, face stills for realistic people, real result proof in promo videos, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them.
 ---
 
 # Video Preflight QC
@@ -2354,9 +2404,19 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 - Give every scene, clip and info card one appearance in the video unless the brief asks for a recap. Check the segment list and a frame sheet for repeats before preview, since a repeated scene or info card reads as padding even when each source is legitimate.
 
+- Demonstrate the central event or process on screen, not only panels about it. When the narration says something happened, such as agents pairing up, a simulation running or a mechanism working, that segment shows it happening with the actors, the action and the visible result or count. HUD cards, text panels and statistics about the event support the demonstration and never replace it.
+
+- Treat a labelled substitute as a failed check, not a caveat that cures it. Original animation or illustration labelled as not gameplay or not real footage does not pass for a named game or product when real footage of it can be obtained. Obtain the real footage, or report the shortage before building and get the user's approval for that exact substitute before it is built or scheduled.
+
+## Check faces and proof before committing the render
+
+- Render face stills before a full render whenever people are meant to look realistic or good looking, including a smile close-up for each main character. Check the stills for uncanny teeth, a scary or stiff smile, doll-like eyes and mismatched faces between characters, prefer a closed smile or smirk over a toothy close-up, and fix the face in stills rather than discovering it after hours of rendering.
+
+- Show real proof first in a promo or demo video about a tool, system, repo or product. Put actual outputs or results the thing produced on screen, named by where they ran, and keep any feature or component list as support. A list panel about the system does not prove it works, so gather the result artifacts before building and frame-check that they appear.
+
 ## Check the script before recording
 
-- List every abbreviation, brand name and proper name that is also an ordinary word before generating voiceover, and respell each phonetically in the voiceover script where the voice would misread it, for example PC as pisi and a spoken domain as name dot com. Decide whether each is read as letters or as a word in the narration language, keep on-screen text correctly spelled, and settle this before generation because regenerating voiceover after delivery costs approval and credits.
+- List every abbreviation, brand name and proper name that is also an ordinary word before generating voiceover, and respell each phonetically in the voiceover script where the voice would misread it, for example a spoken domain as name dot com, or an abbreviation respelled the way your audience actually pronounces it. Decide whether each is read as letters or as a word in the narration language, keep on-screen text correctly spelled, and settle this before generation because regenerating voiceover after delivery costs approval and credits.
 
 - Check every date sensitive word such as today, tomorrow or release day against the actual publish slot, and rewrite it when the slot has moved.
 
@@ -2366,7 +2426,7 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 ## Gate quality before scheduling
 
-- Audit the finished cut visually segment by segment against the footage list before preview. A source list and a quality score are not proof, since both can pass while a segment shows another creator's clip, the wrong role, or a scene and info card that already appeared.
+- Audit the finished cut visually segment by segment against the footage list before preview. A source list and a quality score are not proof, since both can pass while a segment shows another creator's clip, the wrong role, a scene and info card that already appeared, panels about an event instead of the event, or a labelled animation instead of the real footage.
 
 - Score the finished cut and report the score with the delivery, naming the defects behind any low score.
 
@@ -2380,7 +2440,7 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
@@ -2593,6 +2653,93 @@ description: Build long videos on a VM that can restart at any time so work surv
 ## END video/vm_resilient_video_production
 
 
+## BEGIN video/threejs-realistic-scene-presets
+
+---
+name: threejs-realistic-scene-presets
+description: Build realistic Three.js scenes for short vertical video with an 11-preset polish stack, honest approximations, demo-versus-story presentation modes, CPU/SwiftShader render budgeting, resumable segment rendering, face-still checks and locked serial assets. Use for programmatic 3D scenes, technique demos and story episodes rendered in headless Chrome.
+---
+
+# Three.js Realistic Scene Presets
+
+## The 11-preset polish stack
+
+Apply these as one named preset stack so a scene can be reproduced, compared and
+debugged preset by preset. Toggle them individually while developing; ship them
+as a stack.
+
+| # | Preset | Implementation | Honest approximation | Render cost | Weakness on a phone |
+|---|---|---|---|---|---|
+| 1 | Procedural Noise | GLSL value/fbm noise in the fragment shader for surface variation, dirt and breakup | Noise pattern repeats at large scale; keep frequency high and amplitude low | Low | Invisible if too subtle; banding if too strong |
+| 2 | Bump Mapping | Perturb normals from a procedural height field or a generated bump texture | No silhouette change; grazing angles expose the flat surface | Low | Reads as texture, not relief, in close-up |
+| 3 | Roughness Map | Per-pixel roughness from noise/texture so highlights break up instead of mirroring | Single roughness value per texel; no anisotropy | Low | Wet/glossy differences shrink at small size |
+| 4 | Ambient Occlusion | Baked vertex AO, SSAO pass, or contact-shadow discs under objects | SSAO halos and leaks; baked AO cannot react to moving objects | Medium (SSAO) to low (baked) | Corners may just look dirty rather than deep |
+| 5 | Directional Shadow | One shadow-casting directional light with a tight shadow camera and PCF soft filtering | Single cascade; edges soften or alias outside the frustum | Medium | Shadow acne/shimmer is very visible in motion |
+| 6 | Subsurface Scattering | Wrap lighting plus a backlight/translucency term on skin, wax, leaves | Not true volumetric SSS; no thickness map unless you fake one | Low | Skin can look waxy or sunburned if overdone |
+| 7 | Planar Reflection | Mirrored render target for floors, wet asphalt, water, glass | Reflects only what the mirrored camera sees; rough surfaces need blur you may not have | High (scene rendered twice) | Perfect mirror reads fake; dim and tint it |
+| 8 | Fresnel Rim | View-angle rim term for edge light on characters and props | Uniform rim ignores local occlusion | Low | Halo look if the rim color fights the scene light |
+| 9 | Distance Fog | Linear or exponential fog matched to the background color | Fog color is flat; sky gradients need manual matching | Low | Washes out contrast in the far plane |
+| 10 | Emissive Bloom | UnrealBloom-style pass or a cheap two-pass blur composite over emissive areas | Threshold bloom blooms bright diffuse too, not only emissives | Medium to high | Halos around captions and UI if they are in the same pass |
+| 11 | ACES Tone Mapping | ACES filmic tone mapping with exposure tuned per scene, sRGB output | Desaturates saturated brand colors; compensate in materials | Low | Reds/oranges shift; check skin tones after enabling |
+
+## Demo mode versus story mode
+
+- Decide the presentation mode before building and state it in the proposal. Approving the technique is not approving the demo presentation layer.
+
+- Demo or tutorial mode may reveal presets one by one with before/after toggles and numbered technique chips or labels. The reveal is the content.
+
+- Story or narrative mode ships fully polished from the first frame to the end: every preset on, no reveal transitions, no technique chips, no labels. Frame-check the start, middle and end for leaked demo furniture before preview.
+
+## Budget the render before committing
+
+- Assume CPU-only headless Chrome with SwiftShader until proven otherwise: no GPU, few cores, limited RAM. A realistic 1080x1920 frame with MSAA can cost many seconds; a 90 second episode is thousands of frames and hours of wall time. Say that up front.
+
+- Time a sample of frames at the target settings first, then estimate the full render from the measured rate. Report frame count, resolution, MSAA level and estimated duration in the message that starts the build.
+
+- Choose resolution honestly. Native 1080x1920 when the sample rate allows it; otherwise render 720x1280 and upscale with a quality filter, and disclose the upscale in the delivery message instead of presenting it as native.
+
+- Keep one render worker when RAM is tight. Parallel workers that swap or die on memory cost more time than they save.
+
+- Render in resumable segments with frames checkpointed into the project folder in batches, plus a progress file with stage, frames done against total, and update time. A VM restart should lose at most one batch, never the episode.
+
+- Check disk headroom before a long render and estimate frames plus master plus preview against it. A full quota blocks renders and even log writes; surface the cleanup choice before building, and delete only agreed intermediates.
+
+## Faces before the long render
+
+- Render face stills for every main character before committing hours to a full render, including a smile close-up. Check for uncanny teeth, a scary or stiff smile, doll-like eyes and faces that blur together between characters.
+
+- Prefer a closed-mouth smile or smirk over a toothy close-up. Fix the face in stills, where it costs minutes, not after the episode render.
+
+- Keep people full body when the story is about people, with distinct faces, hair and wardrobe per character, and varied camera angles instead of one static setup.
+
+## Lock serial assets
+
+- Give every character a fixed ID and lock the face morph, hair, skin tone, height, proportions, signature wardrobe colors and signature props in a reusable asset library. Recurring sets and camera presets live in the same library.
+
+- Keep a written continuity tracker per part: who appeared, what they wore and carried, which sets were used, and which story seeds are planted. Reuse the locked assets every part so identity survives across a long series.
+
+## QC the finished scene
+
+- Extract a contact sheet plus the first and last frames and view them before reporting delivery. Check character consistency across cuts, wardrobe and prop continuity, hands and fingers intersecting props or bodies, wall clocks and signs agreeing with the story time, and captions clear of faces.
+
+- Disclose the compromises in the delivery message: render resolution versus upscale, which presets are approximations (subsurface scattering, ambient occlusion and bloom especially), and any defect that could change approval.
+
+- Score the cut and name the defects behind the score. Fix anything below your quality gate before scheduling unless the user explicitly approves that exact cut.
+
+## Available connectors
+
+- Use your agent's connector and skill search to find other connectors and related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
+
+## Alternatives for better results
+
+- Keep the preset stack in one shared module with per-scene exposure and fog settings, so a new scene starts polished instead of re-deriving the stack.
+
+- Save the demo-mode toggle build beside the story build; the same scene proves the technique in a tutorial and carries a narrative episode without the chips.
+
+## END video/threejs-realistic-scene-presets
+
 ## BEGIN publishing/claude_code_account_switch
 
 ---
@@ -2657,7 +2804,7 @@ description: Switch the workspace Claude Code install to a different account by 
 
 ---
 name: complete_answer_delivery
-description: Answer status, slate, schedule, audit, insight and confirmation questions with the full grouped detail in the same message in every chat, and resolve a short this or schedule-it command to its replied-to item instead of the latest one.
+description: Answer status, slate, schedule, audit, insight, news-option and confirmation questions with the full grouped detail and every handed-back attachment in the same message in every chat, relay preview and slate results with their deciding fields instead of a headline and score, list each in-flight build with its own stage, and resolve a short this or schedule-it command to its replied-to item without asking which one.
 ---
 
 # Complete Answer Delivery
@@ -2672,9 +2819,9 @@ description: Answer status, slate, schedule, audit, insight and confirmation que
 
 ## Carry the fields each answer needs
 
-- Present a slate or schedule as grouped list rows with account, title or material, time and destinations for every item. Times without titles and titles without accounts both force a follow-up question.
+- Present a slate, schedule or slate confirmation as grouped list rows with account, title or material, time and destinations for every item, plus score and preview state when confirming finished work, and name held or empty accounts with the reason. Times without titles, titles without accounts and a line saying everything is scheduled except one account all force a follow-up question.
 
-- Present a build or task status with the item name, its stage, the last verified progress or blocker, and the labeled preview or result link when one exists. A bare still building or done reply invites a chase.
+- Present a build or task status as one row per in-flight item, each with its name, stage, last verified progress or blocker, and the labeled preview or result link when one exists. A collective still building line covering several builds invites a chase for each one.
 
 - Present an audit, insight or advice answer with what was actually checked, the concrete findings, the risk or weakness found, and the specific recommendation or draft reply the user asked for. Do not compress it to one verdict line and wait to be asked for the reasoning.
 
@@ -2682,9 +2829,15 @@ description: Answer status, slate, schedule, audit, insight and confirmation que
 
 - Label every preview, link and file with its title and format on its own line, so the user never has to ask which item a bare link is.
 
+- Carry every attachment from a handed-back result into the message that relays it. When the result holds an image, file or link that is the evidence or the choice being presented, such as a style comparison sheet, include that attachment in the same message instead of summarizing it away. Never refer to an image or file as already shown when it was not in a message the user received, and check the attachment is present before sending an options list that depends on it.
+
+- Relay a handed-back result by transferring its deciding fields, not by compressing it to a headline and a score. A preview delivery carries title, format and duration, quality score, builder and confirmed model, audio check state, the defect or caveat that could change approval, link expiry when the link expires, and whether it is scheduled, published or still waiting for approval.
+
+- Present news or story options with the summary, hook, verified date and freshness label for each option, plus the proposed slot and any empty baseline slot the worker found. Titles with dates alone do not let the user choose between stories.
+
 ## Resolve which item a short command means
 
-- Treat a reply to a preview, link, file or earlier message as naming that item as the target, even when a newer item arrived after it. Never act on the latest item instead of the replied-to one.
+- Treat a reply to a preview, link, file, shown item or earlier message as naming that item as the target, even when a newer item arrived after it. Never act on the latest item instead of the replied-to one, and never ask which one when the reply target is present in the message.
 
 - Name the resolved target by title, and by account when it has one, in the first reply, so a wrong target is visible before any scheduling, publishing or rebuild starts.
 
@@ -2700,9 +2853,11 @@ description: Answer status, slate, schedule, audit, insight and confirmation que
 
 - End with at most one decision the user still owns, stated as a concrete choice. Do not end a detail answer by asking whether they want the detail.
 
+- Ask an unanswered proposal once as one clear choice, then let it rest. Do not re-ask the same slate or proposal bundled into later status updates, and do not treat silence plus a pivot to new work as approval.
+
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
@@ -3025,3 +3180,48 @@ description: Check slot counts whenever you schedule, replace or verify a social
 - Reuse the slot count check for a whole day of scheduled posts before reporting a slate as verified, grouped by account.
 
 ## END publishing/social_publishing_slot_count_amendment
+
+## BEGIN publishing/scoped_media_cleanup
+
+---
+name: scoped_media_cleanup
+description: Delete media from a scheduler or storage service only in the exact batch the user approved, honor a narrowed scope immediately, and verify no scheduled post lost its media. Use before any bulk media cleanup, storage-full swap, or test deletion.
+---
+
+# Scoped Media Cleanup
+
+## Agree the batch before deleting
+
+- Inventory the candidates first and present the exact count, total size, age range and selection rule, such as oldest first and not used by any scheduled or published post. Delete nothing until that batch is the one the user approved.
+
+- Treat a test cleanup as the smallest batch that proves the route works. Agree its count with the user, and never let a test grow into a general clear-out.
+
+- Exclude anything a scheduled post still uses, anything recently uploaded that a pending swap may need, and anything whose only copy lives in the service being cleaned. Name what was excluded and why.
+
+- Check storage headroom before uploading a large replacement file, so a full store is found before the swap is promised rather than at upload time. Offer deleting replaced media, upgrading storage, or a smaller file as explicit choices, and never compress away quality silently to fit.
+
+## Honor a narrowed scope at once
+
+- Forward any narrowing instruction, such as not many or test only, to the running cleanup immediately and pause further deletions until the worker confirms the new limit. Acknowledging the limit in chat while the original batch keeps deleting does not honor it. Report how many were already deleted before the stop landed, and resume only under the newly agreed count.
+
+- Never turn one approved cleanup into a standing auto-delete rule. Propose such a rule only as a separate decision, and record it only when the user approves that rule itself.
+
+## Verify and report
+
+- Verify after deletion that no scheduled post lost its media and that the deleted items are actually gone, then report the count, total size freed, remaining storage and what was deliberately kept.
+
+- Explain storage terms in plain words when the user asks, such as the full-quality file queued for publishing against the small preview file, before asking them to choose a cleanup.
+
+## Available connectors
+
+- Use your agent's connector and skill search to find other connectors and related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
+
+## Alternatives for better results
+
+- Delete replaced versions at swap time, once the replacement is verified in the scheduled post, instead of letting superseded masters accumulate until storage blocks an upload.
+
+- Keep a local copy list of what was deleted, with sizes and dates, so a mistaken deletion can be restored from the workspace where a copy exists.
+
+## END publishing/scoped_media_cleanup

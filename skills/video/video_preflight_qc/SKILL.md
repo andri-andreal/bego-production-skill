@@ -1,6 +1,6 @@
 ---
 name: video_preflight_qc
-description: Check footage provenance, official versus fan sources, segment relevance, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them.
+description: Check footage provenance, official versus fan sources, segment relevance, demonstrated central event, real footage over labelled substitutes, face stills for realistic people, real result proof in promo videos, repeated scenes, script pronunciation, date claims and quality score before rendering or scheduling a short video so wrong footage and low quality cuts are caught before the user sees them.
 ---
 
 # Video Preflight QC
@@ -23,9 +23,19 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 - Give every scene, clip and info card one appearance in the video unless the brief asks for a recap. Check the segment list and a frame sheet for repeats before preview, since a repeated scene or info card reads as padding even when each source is legitimate.
 
+- Demonstrate the central event or process on screen, not only panels about it. When the narration says something happened, such as agents pairing up, a simulation running or a mechanism working, that segment shows it happening with the actors, the action and the visible result or count. HUD cards, text panels and statistics about the event support the demonstration and never replace it.
+
+- Treat a labelled substitute as a failed check, not a caveat that cures it. Original animation or illustration labelled as not gameplay or not real footage does not pass for a named game or product when real footage of it can be obtained. Obtain the real footage, or report the shortage before building and get the user's approval for that exact substitute before it is built or scheduled.
+
+## Check faces and proof before committing the render
+
+- Render face stills before a full render whenever people are meant to look realistic or good looking, including a smile close-up for each main character. Check the stills for uncanny teeth, a scary or stiff smile, doll-like eyes and mismatched faces between characters, prefer a closed smile or smirk over a toothy close-up, and fix the face in stills rather than discovering it after hours of rendering.
+
+- Show real proof first in a promo or demo video about a tool, system, repo or product. Put actual outputs or results the thing produced on screen, named by where they ran, and keep any feature or component list as support. A list panel about the system does not prove it works, so gather the result artifacts before building and frame-check that they appear.
+
 ## Check the script before recording
 
-- List every abbreviation, brand name and proper name that is also an ordinary word before generating voiceover, and respell each phonetically in the voiceover script where the voice would misread it, for example PC as pisi and a spoken domain as name dot com. Decide whether each is read as letters or as a word in the narration language, keep on-screen text correctly spelled, and settle this before generation because regenerating voiceover after delivery costs approval and credits.
+- List every abbreviation, brand name and proper name that is also an ordinary word before generating voiceover, and respell each phonetically in the voiceover script where the voice would misread it, for example a spoken domain as name dot com, or an abbreviation respelled the way your audience actually pronounces it. Decide whether each is read as letters or as a word in the narration language, keep on-screen text correctly spelled, and settle this before generation because regenerating voiceover after delivery costs approval and credits.
 
 - Check every date sensitive word such as today, tomorrow or release day against the actual publish slot, and rewrite it when the slot has moved.
 
@@ -35,7 +45,7 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 ## Gate quality before scheduling
 
-- Audit the finished cut visually segment by segment against the footage list before preview. A source list and a quality score are not proof, since both can pass while a segment shows another creator's clip, the wrong role, or a scene and info card that already appeared.
+- Audit the finished cut visually segment by segment against the footage list before preview. A source list and a quality score are not proof, since both can pass while a segment shows another creator's clip, the wrong role, a scene and info card that already appeared, panels about an event instead of the event, or a labelled animation instead of the real footage.
 
 - Score the finished cut and report the score with the delivery, naming the defects behind any low score.
 
@@ -49,7 +59,7 @@ description: Check footage provenance, official versus fan sources, segment rele
 
 ## Available connectors
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- Use your agent's connector and skill search to find other connectors and related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and connect it through your agent's custom connector setup, or build a custom connector.
 
